@@ -1,0 +1,27 @@
+import { seg, io, lerp, TAU, rnd } from '../draw.js';
+const node = (g, x, y, s, col, p) => g.pop(p, x, y, () => { g.rect(-150, -48, 300, 96, { fill: g.bg, stroke: col, lw: 7, r: 20 }); g.circ(-108, 0, 18, col); g.text(s, 20, 3, { size: 46, max: 210 }); });
+export default [
+  [0, g => {
+    const i = g.t < g.k('Dome Keeper') ? 0 : g.t < g.k('Cassette Beasts') ? 1 : 2, t = g.t;
+    if (i === 0) { g.rect(0, 0, 1000, 1000, '#5B6B45'); for (let k = 0; k < 14; k++) { const a = k / 14 * TAU + t * .3, R = 430 - (t * 120 + k * 30) % 220; g.circ(500 + R * Math.cos(a), 480 + R * Math.sin(a), 34, '#C24D8A'); g.circ(490 + R * Math.cos(a), 472 + R * Math.sin(a), 7, g.dark); g.circ(510 + R * Math.cos(a), 472 + R * Math.sin(a), 7, g.dark); const q = (t * 3 + k * .3) % 1; g.circ(500 + 260 * q * Math.cos(a), 480 + 260 * q * Math.sin(a), 9, '#FFE88A'); } g.hero(500, 540, { s: 1.4, color: '#C99A6B' }); }
+    if (i === 1) { g.rect(0, 0, 1000, 1000, '#2B1B3D'); g.stars(30); g.rect(0, 420, 1000, 580, '#6B3E4A'); for (let r = 0; r < 7; r++) for (let c = 0; c < 12; c++) if (Math.abs(c - 5.5) > 1 + (r > 3 ? 1.5 : 0)) g.rect(c * 84, 420 + r * 84, 80, 80, rnd(r * 12 + c) > .85 ? '#5BE0E6' : '#82505A'); else g.rect(c * 84, 420 + r * 84, 84, 84, '#1E1229'); g.arc(500, 420, 180, Math.PI, 0, { fill: '#5BE0E666', stroke: '#BFF6F8', lw: 12 }); g.hero(500, 420, { s: .9 }); g.path([[500, 260], [840, 90]], 1, { stroke: g.red, lw: 10 }); }
+    if (i === 2) { g.sky('#F28FB8', '#FFD9A0'); g.hills(720, 200, .004, 10, '#5F9E8F'); g.rect(0, 760, 1000, 240, '#3F7A6B'); g.rect(330, 200, 340, 220, { fill: g.dark, r: 24 }); g.rect(360, 230, 280, 90, { fill: g.ink, r: 10 }); for (const x of [430, 570]) g.with({ x, y: 360, rot: t * 3 }, () => { g.circ(0, 0, 36, g.ink); for (let k = 0; k < 3; k++) g.with({ rot: k * TAU / 3 }, () => g.rect(-5, 8, 10, 22, g.dark)); }); g.hero(250, 760, { s: 1.7 }); g.hero(750, 760, { s: 1.7, dir: -1, color: '#8A6BD8' }); }
+    g.tag(['Brotato', 'Dome Keeper', 'Cassette Beasts'][i], 500, 90, { size: 66 }); g.tag('Made in Godot', 500, 900, { size: 74, fill: g.a, p: g.on('Godot') });
+  }],
+  ['Godot thinks in nodes', g => {
+    const c = [g.k('draws a sprite'), g.k('detects a collision'), g.k('plays a sound')], tr = g.k('You snap nodes'), sc = g.k('A player is a scene'), P = [180, 500, 820], N = ['Sprite', 'Collision', 'Sound'];
+    g.big('A node does\none thing', 200, { size: 120, p: g.t < tr - .2 ? seg(g.t, .1, .5) : 0 });
+    if (g.t < sc) { const s = io(seg(g.t, tr, tr + .8)); P.forEach((x, i) => { if (s > 0) g.path([[500, 300], [500, 400], [x, 400], [x, 500]], s, { lw: 8, stroke: g.ink + 'AA' }); }); node(g, 500, 250, 'Player', g.ink, seg(g.t, tr, tr + .4)); P.forEach((x, i) => node(g, x, lerp(420, 550, s), N[i], [g.a, g.green, g.b][i], seg(g.t, c[i], c[i] + .4)));
+      const y = 790; g.pop(seg(g.t, c[0], c[0] + .4), 180, y + 60, () => g.hero(0, 0, { s: 1.2 })); g.pop(seg(g.t, c[1], c[1] + .4), 500, y, () => { g.rect(-65, -90, 130, 155, { stroke: g.green, lw: 9, dash: [18, 16] }); }); g.pop(seg(g.t, c[2], c[2] + .4), 820, y, () => { for (let i = 0; i < 5; i++) { const h = 40 + 90 * Math.abs(Math.sin(g.t * 6 + i)); g.rect(-75 + i * 32, -h / 2, 20, h, { fill: g.b, r: 10 }); } }); }
+    else { const w = g.k('A whole level'), q = io(seg(g.t, w, w + .8)); g.rect(60, 330, 880, 560, { stroke: g.a, lw: 10 * q, r: 30, fill: q ? g.bg : undefined }); if (q) g.tag('Level (scene)', 500, 330, { fill: g.a, size: 50, p: q });
+      [['Player (scene)', 'A player is'], ['Bullet (scene)', 'A bullet is']].forEach(([l, ph], i) => g.pop(g.on(ph), 280 + i * 440, 610, () => { g.rect(-185, -200, 370, 400, { fill: g.panel, stroke: g.ink, lw: 6, r: 24 }); i ? g.rect(-60, -40, 120, 44, { fill: g.red, r: 22 }) : g.hero(0, 60, { s: 1.7 }); g.text(l, 0, 140, { size: 44, max: 330 }); })); g.text('Everything is a scene', 500, 160, { size: 76, fill: g.a }); }
+  }],
+  ['Then there are signals', g => {
+    const T0 = g.k('a node announces'), t = g.t, q = t < T0 ? 0 : ((t - T0) * .55) % 1, go = t > T0;
+    const hit = go && q < .15; g.circ(210, 500, 150 + hit * 14, { fill: hit ? g.red : g.bg, stroke: g.red, lw: 10 }); g.hero(210, 555, { s: 1.1, color: g.red, sad: hit }); g.text('Enemy', 210, 700, { size: 48 });
+    [['Health bar', 240], ['Sound', 760]].forEach(([l, y], i) => { const pth = [[370, 500], [500, 500], [500, y], [640, y]]; g.path(pth, 1, { stroke: g.ink + '55', lw: 8, dash: [4, 20] }); if (go && q < .7) { const e = g.path(pth, q / .6, { stroke: g.a, lw: 12 }); g.circ(...e, 24, g.a); } const on = go && q > .55; g.rect(650, y - 100, 310, 200, { fill: on ? g.a : g.bg, stroke: g.ink, lw: 6, r: 24 }); g.text(l, 805, y - 45, { size: 46, fill: on ? g.dark : g.ink });
+      if (i) for (let k = 0; k < 7; k++) { const h = on ? 20 + 60 * Math.abs(Math.sin(t * 12 + k)) : 12; g.rect(710 + k * 28, y + 35 - h / 2, 16, h, { fill: on ? g.dark : g.b, r: 8 }); } else { g.rect(690, y + 15, 230, 40, { fill: g.panel, r: 20 }); g.rect(690, y + 15, 230 * (on ? .45 : .8), 40, { fill: g.red, r: 20 }); } });
+    g.tag('“I got hit”', 210, 270, { size: 50, p: g.on('I got hit') }); g.tag('signal', 500, 500, { size: 46, fill: g.a, p: go ? seg(t, T0, T0 + .4) : 0 });
+  }],
+  ['Everything you learned', g => { ['Nodes', 'Scenes', 'Signals'].forEach((s, i) => g.big(s, 230 + i * 220, { size: 180, fill: [g.ink, g.b, g.a][i], p: seg(g.t, i * .4, i * .4 + .3) })); g.text('The engine runs the loop for you', 500, 890, { size: 52, w: 500 }); }],
+];

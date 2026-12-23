@@ -1,0 +1,497 @@
+[
+ {
+  "id": "1",
+  "title": "The game loop",
+  "ladder": "Code",
+  "world": "1",
+  "worldName": "Foundations",
+  "games": "Street Fighter, Super Mario Bros.",
+  "narration": "Every game you’ve ever played is doing the same three things, over and over, about sixty times a second. [pause] First, it reads your input. Did you press jump? Second, it updates the world. Mario moves, enemies move, the timer ticks down. Third, it draws a new frame on the screen. Then it does it all again. [pause] That’s the game loop, and it’s the heartbeat of every game. Fighting games make it visible. In Street Fighter, every attack is measured in frames, because the game updates its logic a fixed number of times per second. Pros talk about a move being two frames too slow, and they’re talking about this loop. [pause] Input, update, draw. Repeat forever. Next level: how things move smoothly, whatever the computer.",
+  "shots": [
+   "0–5 s: Mario mid-jump, frozen; a counter reads “frame 1, 2, 3…”",
+   "5–25 s: A circle with three arrows: “Input → Update → Draw”, spinning faster until it blurs",
+   "25–45 s: A fighting game move stepped frame by frame, with a frame counter on screen",
+   "45–55 s: Text “Input. Update. Draw. Repeat.” then “Next: vectors and delta time”"
+  ]
+ },
+ {
+  "id": "2",
+  "title": "Vectors and delta time",
+  "ladder": "Code",
+  "world": "1",
+  "worldName": "Foundations",
+  "games": "Space Invaders, Asteroids",
+  "narration": "In Space Invaders, the aliens speed up as you shoot them down. Here’s the twist: that started as a hardware limitation. [pause] With fewer aliens to draw, the machine ran each loop faster, so they moved faster. The designer kept it, because it made the game tense. Modern games can’t leave speed up to luck. So they use delta time: the seconds since the last frame. Multiply movement by delta time, and a character crosses the screen in the same time on a slow laptop or a fast gaming PC. [pause] The movement itself is vectors. Position, velocity, acceleration, each one an arrow with a direction and a length. Asteroids is pure vectors. Thrust adds to your velocity, and the ship keeps drifting after you let go. [pause] Next level: what happens when two things touch.",
+  "shots": [
+   "0–5 s: Space Invaders wave getting faster as it shrinks",
+   "5–25 s: Two identical runners on a slow and a fast screen; one drifts ahead, then “× delta time” lines them up",
+   "25–45 s: Asteroids ship with arrows drawn on it: “velocity”, “thrust”",
+   "45–55 s: “Same speed on every machine” then “Next: collision”"
+  ]
+ },
+ {
+  "id": "3",
+  "title": "Collision",
+  "ladder": "Code",
+  "world": "1",
+  "worldName": "Foundations",
+  "games": "Super Mario Bros., Street Fighter",
+  "narration": "When Mario lands on a platform, the game doesn’t see a mushroom kingdom. It sees two rectangles overlapping. [pause] Collision is two jobs. First, detection: are these two shapes touching? Most games use simple boxes and circles, because they’re fast to check, even when the art is detailed. Second, response: what happens now? Push Mario back on top of the platform. Bounce the ball. Take damage. [pause] Fighting games split this further. Every character has hurtboxes, where they can be hit, and attacks have hitboxes, where they can hit. When a hitbox touches a hurtbox, the hit lands. Turn on the hitbox view in Street Fighter training mode and you’ll see a fight between colored rectangles. [pause] Next level: why some controls feel amazing and others feel stiff.",
+  "shots": [
+   "0–5 s: Mario landing; the art fades to two outlined rectangles",
+   "5–25 s: Two boxes slide together, flash red on overlap, then one is pushed out: “Detect” then “Respond”",
+   "25–45 s: Fighting game hitbox view, red attack boxes and green body boxes",
+   "45–55 s: “Games are rectangles in disguise” then “Next: input and game feel”"
+  ]
+ },
+ {
+  "id": "4",
+  "title": "Input and game feel",
+  "ladder": "Code",
+  "world": "1",
+  "worldName": "Foundations",
+  "games": "Celeste, Vlambeer games, Super Smash Bros.",
+  "narration": "In Celeste, you can jump a split second after running off a ledge. That’s not a bug. It’s on purpose. [pause] It’s called coyote time, like the cartoon coyote running on air. Celeste is full of tricks like this. Press jump a moment before you land, and the game remembers it and jumps the instant you touch down. That’s input buffering. Players never notice these tricks. They just feel like the controls are fair. [pause] The other half of game feel is juice. Screen shake, a tiny freeze when a hit lands, particles, sound. Smash Bros. freezes both fighters for a moment on a big hit, so it feels heavy. Remove all of that and the same game feels dead. [pause] Game feel is invisible when it’s done right. Next level: how games organize all their moving parts.",
+  "shots": [
+   "0–5 s: Character runs off a ledge, frozen in midair, text “Should this jump work?”",
+   "5–25 s: Timeline bar with a small green window after the ledge: “coyote time”; a second window before landing: “buffer”",
+   "25–45 s: Same hit shown twice, side by side: plain versus with shake, freeze and particles",
+   "45–55 s: “Fair controls are designed” then “Next: state and architecture”"
+  ]
+ },
+ {
+  "id": "5",
+  "title": "State and architecture",
+  "ladder": "Code",
+  "world": "1",
+  "worldName": "Foundations",
+  "games": "Pac-Man, Overwatch",
+  "narration": "The ghosts in Pac-Man look like they’re thinking. They’re not. They’re switching between a few states. [pause] Chase, where they hunt you. Scatter, where they retreat to their corners. And frightened, when you eat a power pellet and they turn blue and run. A few rules decide when to switch. That’s a finite state machine, and it runs enemies, menus and characters in almost every game. [pause] As games grow, they need structure. Scenes split the game into screens and levels. Events let parts talk without knowing about each other. And many big games use an entity component system: objects are just bags of data, and systems process them in bulk. Overwatch’s team gave a well-known talk about building their game this way. [pause] If you’ve built backends, this part will feel familiar. Next world: into the engine.",
+  "shots": [
+   "0–5 s: Pac-Man ghosts chasing, then turning blue",
+   "5–25 s: Three bubbles “Chase”, “Scatter”, “Frightened” with arrows labeled “timer” and “power pellet”",
+   "25–45 s: An entity drawn as a box of parts: “Position”, “Health”, “Sprite”, with systems scanning across many boxes",
+   "45–55 s: “Backend design with a clock ticking” then “Next: World 2, Godot”"
+  ]
+ },
+ {
+  "id": "6",
+  "title": "Godot fundamentals",
+  "ladder": "Code",
+  "world": "2",
+  "worldName": "Into the engine",
+  "games": "Brotato, Dome Keeper, Cassette Beasts",
+  "narration": "Brotato, Dome Keeper, Cassette Beasts. Three hit indie games, all made in Godot, a free and open source engine. [pause] Godot thinks in nodes. A node does one thing: draws a sprite, plays a sound, detects a collision. You snap nodes together into a tree, and that tree becomes a scene. A player is a scene. A bullet is a scene. A whole level is a scene made of other scenes. [pause] Then there are signals. When something happens, a node announces it: “I got hit”, “the timer ran out”. Any other node can listen and react, without the two being tied together. If you’ve used events in web development, this will click right away. [pause] Everything you learned in World 1 still happens. The engine just runs the loop for you. Next level: how 2D worlds are drawn and followed by the camera.",
+  "shots": [
+   "0–5 s: Quick cuts of the three games with “Made in Godot”",
+   "5–25 s: A node tree building up: “Player” with “Sprite”, “Collision”, “Sound” snapping in as children",
+   "25–45 s: A signal drawn as a pulse traveling from “Enemy: hit” to “Health bar” and “Sound”",
+   "45–55 s: “Nodes, scenes, signals” then “Next: sprites, tilemaps and cameras”"
+  ]
+ },
+ {
+  "id": "7",
+  "title": "Sprites, tilemaps and cameras",
+  "ladder": "Code",
+  "world": "2",
+  "worldName": "Into the engine",
+  "games": "Rayman Legends, Celeste, Stardew Valley",
+  "narration": "The farm in Stardew Valley isn’t one giant picture. It’s a grid of small tiles, reused thousands of times. [pause] That’s a tilemap. Artists draw a set of pieces, grass, path, fence, water edge, and the level is painted with them like stamps. It saves memory, and it makes building levels fast. [pause] Then comes depth. In Rayman Legends, the background is split into layers that scroll at different speeds. Far mountains move slowly, close bushes move fast, and a flat 2D game suddenly feels deep. That’s parallax. [pause] And the camera matters more than you’d think. Celeste locks the camera to each room, so you always see the whole challenge. Other games follow the player with a small dead zone, so the screen doesn’t jitter on every step. Next level: bringing characters to life with animation.",
+  "shots": [
+   "0–5 s: A farm scene that splits apart into a visible grid of tiles",
+   "5–25 s: A small tile palette stamping out a level",
+   "25–45 s: Side view of parallax layers sliding at different speeds, then flattening back to the final image",
+   "45–55 s: Camera box with a dead zone drawn around a character, then “Next: animation”"
+  ]
+ },
+ {
+  "id": "8",
+  "title": "Animation",
+  "ladder": "Code",
+  "world": "2",
+  "worldName": "Into the engine",
+  "games": "Prince of Persia (1989), Dead Cells",
+  "narration": "In 1989, Jordan Mechner filmed his brother running and jumping, then traced him frame by frame. That’s why the original Prince of Persia moved like a real person. [pause] Game animation still works on the same idea: a sprite sheet is a strip of drawings, played in order, fast enough to look like motion. But the clever part is choosing which animation plays. An animation state machine watches the character. Standing still: idle. Moving: run. In the air: jump. Hit: flinch. [pause] Dead Cells found a shortcut. The team animated 3D models, then rendered them into 2D pixel art frames. It looks hand drawn, but it was much faster to make and change. [pause] Smooth animation isn’t just art. It’s code deciding what to show, every frame. Next level: physics engines.",
+  "shots": [
+   "0–5 s: Prince of Persia running and jumping",
+   "5–25 s: A sprite sheet strip, then the same frames playing as a loop",
+   "25–45 s: State bubbles “Idle”, “Run”, “Jump”, “Hit” lighting up as a character moves",
+   "45–55 s: A 3D model turning into pixel frames, then “Next: physics”"
+  ]
+ },
+ {
+  "id": "9",
+  "title": "Physics engines",
+  "ladder": "Code",
+  "world": "2",
+  "worldName": "Into the engine",
+  "games": "Angry Birds, Half-Life 2",
+  "narration": "When a tower collapses in Angry Birds, nobody animated that. A physics engine worked it out, live. [pause] Angry Birds runs on Box2D, a free 2D physics engine. You give objects a shape, a mass, and a little friction and bounce, and the engine handles gravity, collisions and stacking. Every launch falls apart differently. [pause] Half-Life 2 made physics part of the gameplay. With the gravity gun, you grab saw blades, crates and barrels and throw them. Puzzles were built on weight and balance. [pause] But here’s the catch: most platformers don’t use real physics for the player. Real physics feels floaty and unfair. So the hero is usually moved by hand-written code, while crates, ragdolls and debris use the physics engine. Knowing when to fake it is the skill. Next world: game systems.",
+  "shots": [
+   "0–5 s: A block tower collapsing in slow motion",
+   "5–25 s: Shapes with labels “mass”, “friction”, “bounce” dropping and stacking",
+   "25–45 s: Physics object being grabbed and thrown, with an arc drawn on it",
+   "45–55 s: Split: “Player: hand-written code” and “Crates: physics engine”, then “Next: World 3”"
+  ]
+ },
+ {
+  "id": "10",
+  "title": "AI and pathfinding",
+  "ladder": "Code",
+  "world": "3",
+  "worldName": "Game systems",
+  "games": "Pac-Man, Halo 2",
+  "narration": "Each Pac-Man ghost hunts you differently, and it takes just one rule each. [pause] Blinky aims straight at you. Pinky aims a few tiles ahead of you, to cut you off. Inky uses both your position and Blinky’s, so he’s hard to predict. And Clyde chases you until he gets close, then wanders off. Four tiny rules, and players swear the ghosts are working together. [pause] To actually get somewhere, enemies need pathfinding. The classic is A star: it explores the map, always trying the step that looks closest to the goal, and finds a short path around walls. 3D games use navigation meshes, a map of walkable floor. [pause] For decisions, Halo 2 popularized behavior trees: a branching checklist. Am I hurt? Take cover. Can I see the player? Shoot. Otherwise, patrol. Next level: sound.",
+  "shots": [
+   "0–5 s: Four ghosts with a dotted line from each to its own target tile",
+   "5–25 s: The four targets labeled “you”, “ahead of you”, “mirror of Blinky”, “near, then away”",
+   "25–45 s: A grid where A star spreads out and draws a path around walls",
+   "45–55 s: A small behavior tree: “Hurt? → Cover”, “See player? → Shoot”, “Else → Patrol”, then “Next: audio”"
+  ]
+ },
+ {
+  "id": "11",
+  "title": "Audio",
+  "ladder": "Code",
+  "world": "3",
+  "worldName": "Game systems",
+  "games": "Super Mario World, Doom (2016)",
+  "narration": "In Super Mario World, when you jump on Yoshi, a drum beat joins the music. Same song, one new layer. You feel it before you notice it. [pause] That’s adaptive music. Instead of one fixed track, the game has layers, and turns them up or down based on what’s happening. Doom, from 2016, does this with heavy metal. Exploring, the music stays low. The moment demons show up, it explodes into full combat mode. [pause] Sound effects do half the work of game feel. A sword hit with no sound feels like a miss. Footsteps change on grass, metal and water, so you know where you are without looking. And good mixing keeps the important sounds, like an enemy behind you, above the noise. [pause] Turn the sound off in your favorite game and watch how much it loses. Next level: menus, the HUD and saving.",
+  "shots": [
+   "0–5 s: Mario hopping onto Yoshi, a drum icon appears",
+   "5–25 s: Music as stacked colored layers, fading in and out on a timeline",
+   "25–45 s: Calm exploration then combat, with the layers jumping to full",
+   "45–55 s: Footstep icons on three surfaces, then “Next: UI and saving”"
+  ]
+ },
+ {
+  "id": "12",
+  "title": "UI, menus and saving",
+  "ladder": "Code",
+  "world": "3",
+  "worldName": "Game systems",
+  "games": "Dead Space, Resident Evil",
+  "narration": "Dead Space has almost no HUD. Your health is a glowing bar down the character’s spine. Your ammo is projected from the gun. [pause] UI is everything that tells the player what’s going on: health, ammo, maps, menus. Most games put it on top of the screen. Dead Space put it inside the world, so you never look away from the horror. That’s called diegetic UI. [pause] Then there’s saving. Under the hood, a save is just data: your position, your inventory, which doors are open, written to a file and read back later. The design question is when players can save. In the classic Resident Evil games, you could only save at a typewriter, and only if you had an ink ribbon. Saving itself became a resource, and that made every room scarier. Next level: worlds built by code.",
+  "shots": [
+   "0–5 s: Over-the-shoulder view with a glowing health spine highlighted",
+   "5–25 s: The same screen two ways: HUD on top, versus info inside the world",
+   "25–45 s: A save file opening as data: “position”, “inventory”, “doors_open”",
+   "45–55 s: A typewriter and an ink ribbon, then “Next: procedural generation”"
+  ]
+ },
+ {
+  "id": "13",
+  "title": "Procedural generation",
+  "ladder": "Code",
+  "world": "3",
+  "worldName": "Game systems",
+  "games": "Minecraft, Spelunky, No Man’s Sky",
+  "narration": "No Man’s Sky has over eighteen quintillion planets. Nobody designed them. Math did. [pause] Procedural generation means the game builds content from rules, using random numbers. The trick is the seed: one number that starts the randomness. Same seed, same world, every time. That’s why Minecraft players can share a seed and explore the exact same map. [pause] Minecraft’s hills come from noise, smooth random values that rise and fall like real terrain. Spelunky takes a different approach. Designers made lots of small handmade rooms, and the game stitches them together by rules, so every level is new but still feels designed. [pause] Pure randomness is boring. The art is mixing rules, randomness and handmade pieces. Next world: the advanced stuff.",
+  "shots": [
+   "0–5 s: Zooming out from one planet to a sky full of them; “18 quintillion”",
+   "5–25 s: A seed number typed in, the same map appearing twice side by side",
+   "25–45 s: A noise texture rising into 3D hills, then room tiles shuffling into a level",
+   "45–55 s: “Rules + randomness + handmade” then “Next: World 4”"
+  ]
+ },
+ {
+  "id": "14",
+  "title": "3D basics",
+  "ladder": "Code",
+  "world": "4",
+  "worldName": "Advanced",
+  "games": "Super Mario 64",
+  "narration": "In Super Mario 64, the camera is a character. Lakitu, flying behind Mario, filming the whole adventure. Nintendo gave the camera a face because 3D cameras were brand new, and players needed to understand it. [pause] 3D adds one axis, but the ideas from 2D still hold. Every object has a transform: where it is, how it’s rotated, and how big it is. Its shape is a mesh, a net of triangles. Its look is a material: color, shine, roughness. And nothing is visible without lights. [pause] The camera is the hardest part to get right. Too close and you can’t see enemies. Too far and you lose the character. Behind walls, it has to slide in or fade the wall out. Mario 64 handed players buttons to fix it themselves. Next level: shaders, the code that paints every pixel.",
+  "shots": [
+   "0–5 s: A small cloud character holding a camera, following a runner",
+   "5–25 s: A cube with labeled arrows “position”, “rotation”, “scale”",
+   "25–45 s: A model going from wireframe triangles, to color, to lit and shaded",
+   "45–55 s: A camera clipping into a wall, then sliding in, then “Next: shaders”"
+  ]
+ },
+ {
+  "id": "15",
+  "title": "Shaders",
+  "ladder": "Code",
+  "world": "4",
+  "worldName": "Advanced",
+  "games": "The Legend of Zelda: Breath of the Wild, Borderlands",
+  "narration": "Why does Breath of the Wild look like a painting while other games look like photos? Same idea, different shaders. [pause] A shader is a small program that runs on the graphics card, for every vertex and every pixel, every frame. The vertex shader decides where each point of a model goes on screen. The fragment shader decides the color of each pixel. [pause] That’s where a game’s style lives. Breath of the Wild uses cel shading: lighting in a few flat steps instead of a smooth gradient, so it looks hand painted. Borderlands draws thick black outlines around everything, like a comic book. Water ripples, a character dissolving into sparks, the flash when an enemy gets hit: shaders. [pause] Shaders are where code and art meet. Next level: playing together over the internet.",
+  "shots": [
+   "0–5 s: A sphere morphing from realistic shading to flat painted steps",
+   "5–25 s: A grid of pixels with a tiny program running on each one",
+   "25–45 s: The same model shown three ways: smooth, cel shaded, outlined",
+   "45–55 s: A dissolve effect on a character, then “Next: multiplayer”"
+  ]
+ },
+ {
+  "id": "16",
+  "title": "Multiplayer networking",
+  "ladder": "Code",
+  "world": "4",
+  "worldName": "Advanced",
+  "games": "Counter-Strike, Street Fighter 6",
+  "narration": "You shot him first. The replay proves it. But you still died. Welcome to netcode. [pause] Data takes time to travel. Even a fast connection means your opponent is a few frames in the past. Most shooters use a server that has the final say, so nobody can cheat by lying about where they are. To keep your own movement smooth, your game predicts what will happen and corrects itself if it was wrong. [pause] Counter-Strike adds lag compensation. When you shoot, the server rewinds time to what you saw, and checks the hit there. Fighting games go further with rollback. Street Fighter 6 guesses your opponent’s next input, and if the guess was wrong, it rewinds a few frames and replays them, so fast you barely notice. [pause] Multiplayer is the hardest code in games. Next level: shipping it.",
+  "shots": [
+   "0–5 s: Two screens side by side showing the same shot differently",
+   "5–25 s: Packets traveling between two players and a server, with a delay meter",
+   "25–45 s: A rewind effect: the scene slides back a few frames, a hit is checked, then plays forward",
+   "45–55 s: “Predict. Rewind. Correct.” then “Next: shipping”"
+  ]
+ },
+ {
+  "id": "17",
+  "title": "Shipping and performance",
+  "ladder": "Code",
+  "world": "4",
+  "worldName": "Advanced",
+  "games": "Stardew Valley",
+  "narration": "Stardew Valley was made by one person, Eric Barone, in about four years. A big part of that was the last stretch: polish, bugs, and getting it out the door. [pause] At sixty frames per second, each frame has about sixteen milliseconds. Input, physics, AI, audio and drawing all have to fit. Go over, and the game stutters. That’s why developers use a profiler, a tool that shows exactly where every millisecond goes, so you fix the real slowdown instead of guessing. [pause] Shipping also means exporting builds for each platform, testing on slow machines, and watching strangers play. The first ninety percent of a game is fun. The last ten percent feels like another ninety. [pause] A small finished game teaches more than a huge unfinished one. That’s the code ladder. Next: the craft ladder.",
+  "shots": [
+   "0–5 s: A calendar flipping through four years over a farm scene",
+   "5–25 s: A bar labeled “16 ms” filling with colored blocks: input, physics, AI, audio, draw",
+   "25–45 s: A profiler graph with one tall spike highlighted",
+   "45–55 s: “Finish something small” then “Next: the craft ladder”"
+  ]
+ },
+ {
+  "id": "C1",
+  "title": "Core loop and mechanics",
+  "ladder": "Craft",
+  "world": "A",
+  "worldName": "Thinking like a designer",
+  "games": "Hades, Tetris",
+  "narration": "Why do you keep saying “one more run” in Hades? Because of its core loop. [pause] The core loop is the small set of actions you repeat for the whole game. In Hades: fight through rooms, pick up powers, die, go home, spend what you earned, try again. Every run is different, but the loop never changes. And each step leads into the next. [pause] Designers use a lens called MDA: mechanics, dynamics, aesthetics. Mechanics are the rules. Dynamics are what happens when players use them. Aesthetics are the feelings that come out. Tetris has almost no mechanics: move, rotate, drop. But the dynamics, pieces piling up faster and faster, create pure panic. [pause] Before art or story, ask one question: is the loop fun on its own? Next level: why players keep coming back.",
+  "shots": [
+   "0–5 s: “One more run” typed over a dungeon scene",
+   "5–25 s: A circle diagram: “Fight → Power up → Die → Upgrade → Again”",
+   "25–45 s: Three stacked labels “Mechanics → Dynamics → Feelings” over a Tetris board filling up",
+   "45–55 s: “Is the loop fun on its own?” then “Next: motivation and rewards”"
+  ]
+ },
+ {
+  "id": "C2",
+  "title": "Motivation and rewards",
+  "ladder": "Craft",
+  "world": "A",
+  "worldName": "Thinking like a designer",
+  "games": "Diablo, The Legend of Zelda: Breath of the Wild",
+  "narration": "In Diablo, you kill a monster and something drops. Maybe junk. Maybe the best item you’ll ever find. You never know, so you kill one more. [pause] That’s a variable reward, the same pull as a slot machine. It works, and designers should use it carefully. But it’s only one reason people play. Some players want mastery, getting better at something hard. Some want to explore, to see what’s over the hill. Some want to collect, or to finish the story. [pause] Breath of the Wild hides nine hundred little Korok seeds across its map. Nobody needs all of them. They exist to reward curiosity: every odd-looking rock or ring of flowers might be hiding something. So players keep poking at the world. [pause] Know which kind of player you’re making the game for. Next level: difficulty and pacing.",
+  "shots": [
+   "0–5 s: Loot exploding out of an enemy, with item names popping up",
+   "5–25 s: Four icons in a row: “Mastery”, “Exploration”, “Collection”, “Story”",
+   "25–45 s: A landscape with small question marks over odd rocks and trees",
+   "45–55 s: “Who is this game for?” then “Next: difficulty and pacing”"
+  ]
+ },
+ {
+  "id": "C3",
+  "title": "Difficulty and pacing",
+  "ladder": "Craft",
+  "world": "A",
+  "worldName": "Thinking like a designer",
+  "games": "Celeste, Resident Evil 4",
+  "narration": "Celeste is a brutally hard game that almost everyone can finish. How? [pause] The main path is tough but fair. The truly cruel challenges, like the B-side levels and the golden strawberries, are optional, for players who want them. And an assist mode lets anyone slow the game down. Hard for those who want it, reachable for everyone. [pause] Pacing is the rhythm between tension and rest. After a big fight, a quiet room. After a hard section, a checkpoint. Without the calm, the intense moments stop feeling intense. [pause] Resident Evil 4 adjusted its difficulty quietly. If you kept dying, enemies got a bit weaker. If you were doing great, they got tougher. Most players never knew. A good difficulty curve feels like it was made for you. Next level: playtesting.",
+  "shots": [
+   "0–5 s: A climber falling, then a death counter ticking up to a big number",
+   "5–25 s: A main path and a branching side path labeled “optional, very hard”",
+   "25–45 s: A wave line of tension with calm dips labeled “checkpoint” and “quiet room”",
+   "45–55 s: A hidden dial turning between “easier” and “harder”, then “Next: playtesting”"
+  ]
+ },
+ {
+  "id": "C4",
+  "title": "Playtesting",
+  "ladder": "Craft",
+  "world": "A",
+  "worldName": "Thinking like a designer",
+  "games": "Half-Life",
+  "narration": "While making Half-Life, Valve sat people down to play the game and watched in silence. No hints, no help. Just notes. [pause] If a player got lost, the level was wrong, not the player. If they missed a puzzle, the clue wasn’t clear enough. If they got bored, that section got cut or changed. Valve played and rebuilt the game over and over, until strangers could get through it without anyone explaining a thing. [pause] This is the most important craft skill, and the hardest for developers. You know how your game works, so you can’t see it fresh. The only way is to watch someone else. Don’t explain. Don’t defend. Write down where they hesitate, where they smile, and where they put the controller down. [pause] Your players are always right about the problem, not always about the fix. Next world: level design.",
+  "shots": [
+   "0–5 s: Over-the-shoulder view of someone playing, with a silent observer taking notes",
+   "5–25 s: Notes popping up: “lost here”, “missed the switch”, “bored”",
+   "25–45 s: A level map being redrawn after each note",
+   "45–55 s: “Watch. Don’t explain.” then “Next: World B, level design”"
+  ]
+ },
+ {
+  "id": "C5",
+  "title": "Teaching without words",
+  "ladder": "Craft",
+  "world": "B",
+  "worldName": "Level design",
+  "games": "Super Mario Bros., Mega Man X",
+  "narration": "The first screen of Super Mario Bros. is a full tutorial, and it doesn’t have a single word. [pause] You start on the left with empty space to the right, so you know where to go. A Goomba walks toward you. Touch it and you lose, so you learn to jump. Then a block with a question mark. Hit it, and a mushroom slides out, bounces off a pipe and comes back toward you. Even if you’re scared of it, it’s very hard to avoid. You learn that mushrooms are good. [pause] The pattern is: introduce an idea safely, test it, then twist it. Mega Man X does the same with the wall jump. You fall into a pit, and the only way out is to discover the move yourself. [pause] The best tutorials don’t feel like tutorials. Next level: guiding the player without arrows.",
+  "shots": [
+   "0–5 s: The opening screen of a classic platformer, with “no text” stamped over it",
+   "5–25 s: Step labels appearing as the player moves: “go right”, “jump”, “mushroom = good”",
+   "25–45 s: A character stuck in a pit, then wall jumping out",
+   "45–55 s: “Introduce. Test. Twist.” then “Next: guiding the player”"
+  ]
+ },
+ {
+  "id": "C6",
+  "title": "Guiding the player",
+  "ladder": "Craft",
+  "world": "B",
+  "worldName": "Level design",
+  "games": "Breath of the Wild, Uncharted",
+  "narration": "Walt Disney called the castle at Disneyland a “weenie”: a big landmark you can see from anywhere, pulling you down Main Street. Game designers use the same trick. [pause] In Breath of the Wild, there’s always something on the horizon. A tower, a strange glow, a shrine. You don’t need a quest marker. You see it, and you want to go there. Nintendo even shaped the land with hills that hide what’s behind them, so you’re always curious about the next view. [pause] Other games use color. In Uncharted, ledges you can grab are often painted or worn in a lighter color. Light does it too: in a dark corridor, you walk toward the lit door without thinking. [pause] Good guidance feels like your own idea. Next level: building levels out of grey boxes.",
+  "shots": [
+   "0–5 s: A castle silhouette in the distance at the end of a street",
+   "5–25 s: A wide landscape with a tower on the horizon, a dotted path appearing toward it",
+   "25–45 s: A cliff with grabbable ledges highlighted, then a dark hall with one lit doorway",
+   "45–55 s: “Landmarks, color, light” then “Next: greyboxing”"
+  ]
+ },
+ {
+  "id": "C7",
+  "title": "Greyboxing",
+  "ladder": "Craft",
+  "world": "B",
+  "worldName": "Level design",
+  "games": "Portal, most modern 3D games",
+  "narration": "Before a level gets beautiful, it’s ugly on purpose. Plain grey boxes. [pause] That’s greyboxing, also called blockout. Designers build the level from simple shapes: floors, walls, ramps, cover. Then they play it. Is the jump too far? Is the room too big? Can enemies shoot you from somewhere unfair? Moving a grey box takes seconds. Moving a finished, detailed wall can take an artist days. So the space has to play well before it looks good. [pause] Portal is a nice reminder of how much a simple space can do. Its test chambers are mostly clean white walls, and the fun comes entirely from the layout. [pause] Try it yourself. Take your favorite level from any game and rebuild it from memory with boxes. You’ll quickly see why every wall is where it is. Next level: space and flow.",
+  "shots": [
+   "0–5 s: A grey box level that morphs into a finished, detailed scene",
+   "5–25 s: A first-person walk through grey boxes, with a box being dragged to fix a jump",
+   "25–45 s: A clean white test chamber, mostly empty",
+   "45–55 s: “Play it before you paint it” then “Next: space and flow”"
+  ]
+ },
+ {
+  "id": "C8",
+  "title": "Space and flow",
+  "ladder": "Craft",
+  "world": "B",
+  "worldName": "Level design",
+  "games": "Dark Souls, Counter-Strike",
+  "narration": "In Dark Souls, you fight through a long, scary area. Then you open a door, and you’re back at the start, at Firelink Shrine. That moment is pure level design. [pause] Dark Souls is built on shortcuts. The world folds back on itself, so every new area loops home. It makes the world feel connected and gives you a huge sense of progress. [pause] Layout also shapes combat. Counter-Strike’s most famous map, Dust 2, has three main routes between the teams. Narrow choke points create tense standoffs. Open areas reward good aim. Routes that connect let teams rotate and surprise each other. Change one corridor, and the whole game plays differently. [pause] When you look at a level, don’t just see walls. See the routes, the loops, the choke points, and where players will meet. Next world: look and atmosphere.",
+  "shots": [
+   "0–5 s: A door opening onto a familiar bonfire",
+   "5–25 s: A top-down map with areas drawn as loops, each connecting back to a hub",
+   "25–45 s: A simple three-lane map diagram with choke points circled",
+   "45–55 s: “Routes, loops, choke points” then “Next: World C”"
+  ]
+ },
+ {
+  "id": "C9",
+  "title": "Composition and color",
+  "ladder": "Craft",
+  "world": "C",
+  "worldName": "Look and atmosphere",
+  "games": "Team Fortress 2, Mirror’s Edge",
+  "narration": "In Team Fortress 2, you can tell which class someone is from their shadow alone. The Heavy is huge and square. The Scout is thin and fast. The Spy is tall and sharp. That was a deliberate design choice. [pause] In the middle of a chaotic fight, players have a split second to read the screen. Shape, contrast and color decide what they notice first. A good trick: turn a screenshot black and white. If the important things still stand out, the composition works. [pause] Mirror’s Edge goes further. The city is almost all white, and the things you can run on, climb or jump to are painted red. Color becomes a path. Your eye finds the route before your brain does. [pause] Every color on screen should have a job. Next level: lighting.",
+  "shots": [
+   "0–5 s: Nine character silhouettes in black, each instantly different",
+   "5–25 s: A busy fight scene turning grayscale, with the key characters still popping",
+   "25–45 s: A white rooftop scene where pipes and ledges glow red along a route",
+   "45–55 s: “Every color has a job” then “Next: lighting”"
+  ]
+ },
+ {
+  "id": "C10",
+  "title": "Lighting",
+  "ladder": "Craft",
+  "world": "C",
+  "worldName": "Look and atmosphere",
+  "games": "Limbo, Inside, Alan Wake",
+  "narration": "Take the same room. Light it with cold blue from above, and it’s a horror game. Light it with a warm orange lamp, and it’s cozy. Nothing else changed. [pause] Lighting is mood first. Limbo and Inside tell their whole stories with almost no words, just silhouettes, fog and shafts of light. You feel dread before anything bad happens. [pause] Lighting is also direction. In a dark space, your eye goes straight to the brightest spot, and your feet follow. Designers put the exit there. [pause] And sometimes light is the gameplay. In Alan Wake, enemies are wrapped in darkness. You have to burn it away with your flashlight before your gun can hurt them. Light becomes a weapon and a resource at the same time. [pause] Before you add a single prop, ask what the light is saying. Next level: art direction.",
+  "shots": [
+   "0–5 s: One room, flipping between blue horror light and warm cozy light",
+   "5–25 s: A silhouetted figure walking through fog with beams of light",
+   "25–45 s: A dark corridor with one lit doorway, and a heat map of where eyes go",
+   "45–55 s: A flashlight beam burning shadow off a figure, then “Next: art direction”"
+  ]
+ },
+ {
+  "id": "C11",
+  "title": "Art direction",
+  "ladder": "Craft",
+  "world": "C",
+  "worldName": "Look and atmosphere",
+  "games": "Return of the Obra Dinn, Cuphead, Hollow Knight",
+  "narration": "Return of the Obra Dinn was made almost entirely by one person, Lucas Pope, in two colors. Black and white pixels. And it looks unforgettable. [pause] That’s art direction: choosing a style, and sticking to it everywhere. Realism is the hardest and most expensive style there is. Small teams win by picking something they can actually finish. [pause] Cuphead copied the look of 1930s cartoons, drawn by hand, frame by frame, with watercolor backgrounds. Hollow Knight uses a hand-drawn, gloomy bug kingdom with a tiny, simple hero. Each one is instantly recognizable from one screenshot. [pause] Before making art, make a style sheet: a small palette, the shapes you’ll use, and a handful of reference images. Then every new asset gets checked against it. A consistent simple style beats an inconsistent fancy one. Next level: sound as feeling.",
+  "shots": [
+   "0–5 s: A dithered black and white ship deck",
+   "5–25 s: A scale from “realistic: expensive” to “stylized: achievable”",
+   "25–45 s: Side by side: rubber-hose cartoon style and a moody hand-drawn cave",
+   "45–55 s: A one-page style sheet: palette, shapes, references, then “Next: sound and music”"
+  ]
+ },
+ {
+  "id": "C12",
+  "title": "Sound and music as feeling",
+  "ladder": "Craft",
+  "world": "C",
+  "worldName": "Look and atmosphere",
+  "games": "Journey, Shadow of the Colossus",
+  "narration": "The music in Journey became the first video game score ever nominated for a Grammy. And it barely works as background music. It reacts to you. [pause] As you slide down dunes, it soars. When you’re alone in the cold, it shrinks to a few notes. When you meet another player, it swells. The music is telling you how to feel about what you’re doing. [pause] Silence is a tool too. In Shadow of the Colossus, you ride across huge, empty lands with almost no music. Just wind and hooves. Then a colossus appears, and the music crashes in. The silence is what makes that moment hit so hard. [pause] Try this: play a scene with three different tracks. Heroic, sad, creepy. The same images will tell three different stories. Next world: world and story.",
+  "shots": [
+   "0–5 s: A figure sliding down golden sand dunes",
+   "5–25 s: A waveform growing and shrinking as the figure’s situation changes",
+   "25–45 s: A rider on a silent plain, then a giant rising with the waveform spiking",
+   "45–55 s: One clip with three music labels swapping, then “Next: World D”"
+  ]
+ },
+ {
+  "id": "C13",
+  "title": "Environmental storytelling",
+  "ladder": "Craft",
+  "world": "D",
+  "worldName": "World and story",
+  "games": "BioShock, Dark Souls",
+  "narration": "A table set for a party. Streamers on the ceiling. Everything covered in dust and water. Nobody tells you what happened in BioShock’s underwater city, Rapture. The rooms do. [pause] Environmental storytelling means the space itself tells the story. Where the bodies fell. What’s written on the walls. Which door was barricaded, and from which side. Players become detectives, and a story they piece together sticks far better than one they’re told. [pause] Dark Souls pushes this to the extreme. There’s almost no cutscene explaining the plot. The history of the world is hidden in item descriptions, the shape of the ruins, and where enemies stand. Fans have spent years assembling the story, and that’s part of the fun. [pause] Next time you enter a room in a game, ask: what happened here before I arrived? Next level: world building.",
+  "shots": [
+   "0–5 s: A slow pan across an abandoned party table, flooded and dusty",
+   "5–25 s: Callouts appearing on objects: “barricade, from inside”, “message on wall”",
+   "25–45 s: An item card with lore text, then a ruined castle behind it",
+   "45–55 s: “What happened here?” then “Next: world building”"
+  ]
+ },
+ {
+  "id": "C14",
+  "title": "World building",
+  "ladder": "Craft",
+  "world": "D",
+  "worldName": "World and story",
+  "games": "Hollow Knight, The Elder Scrolls",
+  "narration": "Hollow Knight’s kingdom, Hallownest, feels ancient. Like it had a whole civilization, rose, and fell, long before you got there. [pause] That feeling comes from world building: deciding the history, the rules and the groups in your world before you write the plot. Who ruled here? What went wrong? What do different people believe? Most of it never appears directly in the game. But it shapes every area, every enemy and every character, so the world feels consistent. [pause] The Elder Scrolls games take a different route. They fill the world with in-game books, on history, religion and even cooking, written by characters inside the world. Most players never read them. The ones who do find a world that feels endless. [pause] Start small: one page with your world’s history, its groups, and one rule that makes it different. Next level: narrative and dialogue.",
+  "shots": [
+   "0–5 s: A vast underground ruin with tiny lights in the distance",
+   "5–25 s: A one-page “world bible” filling in: history, factions, one rule",
+   "25–45 s: A bookshelf with in-game book titles",
+   "45–55 s: “Most of it stays hidden. All of it shows.” then “Next: narrative and dialogue”"
+  ]
+ },
+ {
+  "id": "C15",
+  "title": "Narrative and dialogue",
+  "ladder": "Craft",
+  "world": "D",
+  "worldName": "World and story",
+  "games": "Disco Elysium, The Witcher 3",
+  "narration": "Disco Elysium is an RPG with almost no combat. You talk. And your own skills talk back to you, like voices in your head, arguing over what to say next. [pause] Game narrative is different from a movie because the player makes choices. A branching dialogue is a tree: each choice opens new lines and closes others. The challenge is to make choices that matter, without the story exploding into thousands of branches nobody can write. [pause] The Witcher 3’s Bloody Baron quest is a famous example. There’s no clean good ending. Whatever you choose, someone gets hurt, and the game respects that you made a hard call. [pause] And write short. Players skip long text. One sharp line beats a paragraph. Next level: characters.",
+  "shots": [
+   "0–5 s: A dialogue screen with several inner voices popping up",
+   "5–25 s: A dialogue tree growing branches, then some branches merging back together",
+   "25–45 s: Two paths both ending in a grey “no clean ending” box",
+   "45–55 s: A long paragraph shrinking to one line, then “Next: characters”"
+  ]
+ },
+ {
+  "id": "C16",
+  "title": "Characters",
+  "ladder": "Craft",
+  "world": "D",
+  "worldName": "World and story",
+  "games": "Hades",
+  "narration": "In Hades, you die over and over. And every time you come home, the characters have something new to say about how you died. [pause] Supergiant wrote a huge amount of dialogue so characters could react to what you actually did: the boss that beat you, the weapon you used, the friend you helped last run. Dying, the most frustrating part of most games, became something to look forward to. [pause] Memorable characters need a clear want, a distinct way of talking, and a reaction to the player. If a character says the same line no matter what you do, they feel like furniture. If they notice you, they feel alive. [pause] That’s the end of the ladder. Code makes the game run. Craft makes people remember it. Go make something small, and finish it.",
+  "shots": [
+   "0–5 s: A character dying, then walking back into a home hall",
+   "5–25 s: Speech bubbles stacking up, each referring to something different",
+   "25–45 s: Three labels on a character card: “want”, “voice”, “reacts to you”",
+   "45–55 s: Both ladders on screen, then “Make something small. Finish it.”"
+  ]
+ }
+]

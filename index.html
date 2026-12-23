@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game dev em 33 fases</title>
+<style>
+@font-face{font-family:Bricolage;font-weight:500;src:url(node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-500-normal.woff2)}
+@font-face{font-family:Bricolage;font-weight:800;src:url(node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2)}
+:root{color-scheme:light;--paper:#FFF5E1;--ink:#15120E;--soft:#6A5F4E;--line:#E3D3B2;--sun:#FFC83D}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 Bricolage,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #2F7DE1;outline-offset:3px}
+.wrap{max-width:1320px;margin:auto;padding-inline:max(4vw,16px)}
+
+/* header */
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(24px,4vw,52px)}
+h1{font-size:clamp(38px,5.6vw,76px);letter-spacing:-.025em}
+.top p{margin-top:16px;font-size:18px;color:var(--soft);max-width:42ch}
+.steps{display:flex;gap:4px;margin-top:26px;align-items:end}
+.steps button{flex:1;padding:14px 0;margin:-14px 0}
+.steps i{display:block;height:12px;border-radius:4px;background:var(--line);transition:transform .15s}
+.steps button:hover i{transform:scaleY(1.8)}
+.count{margin-top:12px!important;font-size:15px!important}
+.next{position:relative;display:block;width:100%;padding:0;border-radius:28px;overflow:hidden;text-align:left;aspect-ratio:16/11;color:#FFF5E1;background:#17304F}
+.next img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.next:hover img{transform:scale(1.03)}
+.next .bar{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--bg)}
+.next small{display:block;font-size:15px;color:var(--b)}
+.next strong{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:800;line-height:1.1}
+.play{flex:none;width:56px;height:56px;border-radius:50%;background:var(--a);display:grid;place-items:center}
+.play svg{width:24px;fill:#111;margin-left:4px}
+
+/* filters */
+.filters{position:sticky;top:0;z-index:5;background:var(--paper);border-block:1px solid var(--line)}
+.filters .wrap{display:flex;flex-wrap:wrap;gap:10px;padding-block:12px;align-items:center}
+.seg{display:flex;background:#F2E3C3;border-radius:14px;padding:4px}
+.seg button{min-height:40px;padding:0 16px;border-radius:10px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.filters input,.filters select,.fav{min-height:48px;border:1px solid #CDB98E;border-radius:14px;background:#fff;padding:0 14px}
+.filters input{flex:1 1 200px}.filters select{flex:0 1 230px;width:0;min-width:150px}
+.fav[aria-pressed=true]{background:#D93A4A;border-color:#D93A4A;color:#fff}
+.chips{display:flex;gap:6px;flex-basis:100%;flex-wrap:wrap}
+.chips button{flex:none;min-height:40px;padding:0 12px;font-size:15px;border-radius:12px;background:var(--bg);color:#FFF5E1;opacity:1}
+.chips[data-on="1"] button:not([aria-pressed=true]){background:#F2E3C3;color:var(--soft)}
+.chips [aria-pressed=true]{background:var(--a);color:#111;box-shadow:inset 0 0 0 3px var(--bg)}
+
+/* worlds */
+.world{background:var(--bg);color:#FFF5E1;padding-block:clamp(28px,4vw,52px)}
+.world header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:22px}
+.world h2{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.015em}
+.world header span{color:var(--b)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:26px 20px}
+.card{position:relative;container-type:inline-size}
+.open{display:block;width:100%;padding:0;text-align:left}
+.pic{display:block;position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--panel);transition:transform .2s,box-shadow .2s}
+.open:hover .pic{transform:translateY(-5px);box-shadow:0 0 0 4px var(--a)}
+.pic img,.pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic video{object-position:50% 41.67%;transform:scale(1.08)}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;margin-top:14px;padding-right:40px}
+.lv{position:relative;min-width:46px;height:46px;padding:0 9px;border-radius:12px;background:var(--a);color:#111;font-size:23px;font-weight:800;display:grid;place-items:center}
+.done .lv::after{content:"";position:absolute;right:-7px;top:-7px;width:20px;height:20px;border-radius:50%;background:#6FDC8C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23111' stroke-width='2.4'/%3E%3C/svg%3E")}
+.card h3{font-size:21px}
+.card p{margin-top:5px;font-size:15px;line-height:1.4;color:var(--b)}
+.heart{position:absolute;right:-8px;top:calc(100cqw + 14px);width:44px;height:44px;display:grid;place-items:center}
+.heart svg,.fav svg{width:28px;fill:none;stroke:var(--b);stroke-width:2}
+.heart[aria-pressed=true] svg{fill:#FF4D62}
+.none{padding-block:80px;text-align:center}.none h2{font-size:32px;margin-bottom:18px}
+.solid{min-height:48px;padding:0 20px;border-radius:14px;background:var(--ink);color:var(--paper)}
+
+/* tutor */
+.chat{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--paper);color:var(--ink);border-radius:22px;overflow:hidden}
+.chat header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 12px;min-height:60px}
+.chat h3{font-size:23px}
+.link{padding:8px 0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.log{flex:1;overflow:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:14px;font-size:16px;overflow-wrap:anywhere}
+.log>*{flex:none}
+.me{align-self:flex-end;max-width:88%;background:var(--bg);color:#FFF5E1;padding:10px 15px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
+.bot p+p,.bot p+ul,.bot ul+p,.bot pre+p{margin-top:10px}.bot ul{margin:0;padding-left:20px}.bot li+li{margin-top:5px}
+.bot b{font-weight:800}.bot code{font:14px/1.5 ui-monospace,Menlo,monospace;background:#F2E3C3;border-radius:5px;padding:1px 5px}
+.bot pre{margin:10px 0;padding:14px;border-radius:12px;background:#15120E;color:#FFF5E1;overflow-x:auto;overflow-wrap:normal;tab-size:2}.bot pre code{background:none;padding:0;color:inherit}
+.wait{color:var(--soft)}
+.hint{color:var(--soft)}.hint code{color:var(--ink)}
+.tips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 20px 12px}.tips:empty{display:none}
+.tips.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.tips.row button{flex:none}
+.tips button{min-height:40px;padding:0 14px;border-radius:12px;background:#F2E3C3;font-size:15px}.tips button:hover{background:var(--a)}
+.oops{margin:0 20px 12px;padding:10px 14px;border-radius:12px;background:#D93A4A;color:#fff;font-size:15px}
+.chat form{display:flex;gap:10px;align-items:flex-end;padding:12px;border-top:1px solid var(--line)}
+.chat textarea{flex:1;font:inherit;color:inherit;resize:none;height:48px;max-height:150px;padding:11px 14px;border:1px solid #CDB98E;border-radius:14px;background:#fff}
+.chat form button{min-height:48px;padding:0 18px;border-radius:14px;background:var(--ink);color:var(--paper)}
+.chat form button:disabled{background:#CDB98E;cursor:default}
+
+/* player */
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:#FFF5E1}
+dialog::backdrop{background:#111}
+.player{height:100%;display:grid;grid-template-columns:auto minmax(340px,680px);grid-template-rows:minmax(0,1fr);justify-content:center;gap:clamp(20px,3vw,48px);padding:20px max(2vw,16px);max-width:1700px;margin:auto}
+.screen{height:calc(100dvh - 40px);aspect-ratio:9/16;border-radius:22px;background:var(--panel);display:block;max-width:100%}
+.wide .player{grid-template-columns:minmax(0,1fr) minmax(340px,440px)}
+.wide .screen{width:100%;height:auto;aspect-ratio:16/9;align-self:center}
+.side{display:flex;flex-direction:column;gap:16px;min-height:0}
+.head{display:flex;gap:12px;align-items:start;justify-content:space-between}
+.head span{color:var(--b)}.head h2{font-size:clamp(26px,3vw,42px);margin-top:4px}
+.x{flex:none;width:48px;height:48px;border-radius:14px;background:var(--panel);display:grid;place-items:center}
+.x svg{width:20px;stroke:#FFF5E1;stroke-width:3}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools .seg,.tools select,.tools label{background:var(--panel);border-radius:14px}
+.tools select,.tools label{min-height:48px;padding:0 14px;border:0;color:#FFF5E1;display:flex;align-items:center;gap:8px;cursor:pointer}
+.tools input{width:20px;height:20px;accent-color:var(--a)}
+.tools [aria-pressed=true]{background:var(--a);color:#111}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nav button{min-height:64px;padding:8px 18px;border-radius:16px;background:var(--panel);text-align:left;line-height:1.25}
+.nav small{display:block;font-size:14px;color:var(--b)}
+.nav button:last-child{background:var(--a);color:#111}.nav button:last-child small{color:#111}
+.nav button:disabled{visibility:hidden}.nav:not(:has(:enabled)){display:none}
+@media(max-width:860px){
+ .chat{flex:none;height:min(560px,80dvh)}
+ .top{grid-template-columns:minmax(0,1fr)}
+ .player,.wide .player{display:block;height:auto;padding:12px 16px 24px}
+ .screen{height:auto;width:min(100%,calc(66dvh*9/16));margin:0 auto 16px}.wide .screen{width:100%;margin-bottom:16px}
+}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:20px 12px}.card h3{font-size:18px}.info{grid-template-columns:minmax(0,1fr);gap:8px;padding-right:0}.lv{justify-self:start}.filters{position:static}.filters select{flex:1}.seg{flex:1 1 100%}.seg button{flex:1;padding:0 8px}.steps{gap:2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap top">
+  <div>
+    <h1>Game dev em 33 fases</h1>
+    <p>Vídeos de menos de um minuto: 17 sobre código e 16 sobre design. Escolha uma fase, assista e tire dúvidas com o Claude.</p>
+    <div class="steps" id="steps"></div>
+    <p class="count" id="count"></p>
+  </div>
+  <button class="next" id="next"></button>
+</div>
+<div class="filters"><div class="wrap">
+  <div class="seg" id="ladder" role="group" aria-label="Trilha">
+    <button data-v="">Todos</button><button data-v="Code">Código</button><button data-v="Craft">Design</button>
+  </div>
+  <input id="q" type="search" placeholder="Buscar tema, jogo ou frase" aria-label="Buscar">
+  <select id="game" aria-label="Jogo"><option value="">Todos os jogos</option></select>
+  <select id="seen" aria-label="Progresso"><option value="">Vistos e não vistos</option><option value="no">Não vistos</option><option value="yes">Já vistos</option></select>
+  <button class="fav" id="fav" aria-pressed="false">Favoritos</button>
+  <div class="chips" id="chips" role="group" aria-label="Categoria"></div>
+</div></div>
+<main id="list" aria-live="off"></main>
+
+<dialog id="dlg" aria-labelledby="ptitle"><div class="player">
+  <video class="screen" id="vid" controls playsinline></video>
+  <div class="side">
+    <div class="head"><div><span id="pmeta"></span><h2 id="ptitle"></h2></div>
+      <button class="x" id="close" aria-label="Fechar"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div>
+    <div class="tools">
+      <div class="seg" id="fmt" role="group" aria-label="Formato"><button data-v="vertical">Vertical</button><button data-v="horizontal">Horizontal</button></div>
+      <select id="rate" aria-label="Velocidade"><option value=".75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select>
+      <label><input type="checkbox" id="auto"> Tocar o próximo</label>
+    </div>
+    <section class="chat" aria-label="Tirar dúvida">
+      <header><h3>Tirar dúvida</h3><button class="link" id="wipe">Limpar</button></header>
+      <div class="log" id="log" aria-live="polite"></div>
+      <p class="oops" id="oops" role="alert" hidden></p>
+      <div class="tips" id="tips"></div>
+      <form id="ask"><textarea id="msg" maxlength="2000" rows="1" placeholder="Escreva sua dúvida" aria-label="Sua dúvida"></textarea><button id="send">Enviar</button></form>
+    </section>
+    <div class="nav"><button id="prev"></button><button id="fwd"></button></div>
+  </div>
+</div></dialog>
+<script>
+{
+const {worlds, videos} = {"worlds":[{"id":"1","bg":"#17304F","panel":"#0E2038","a":"#FFC83D","b":"#5BC0EB","name":"Foundations","ladder":"Code"},{"id":"2","bg":"#0E4A4A","panel":"#083232","a":"#FF9F5A","b":"#7FE0C3","name":"Into the engine","ladder":"Code"},{"id":"3","bg":"#4A2352","panel":"#321539","a":"#FFD166","b":"#F28FB8","name":"Game systems","ladder":"Code"},{"id":"4","bg":"#5C2430","panel":"#3E141E","a":"#FFB84D","b":"#8FD3E8","name":"Advanced","ladder":"Code"},{"id":"A","bg":"#23492F","panel":"#15311E","a":"#F9D65C","b":"#A7DE8B","name":"Thinking like a designer","ladder":"Craft"},{"id":"B","bg":"#34415C","panel":"#212B40","a":"#FF9466","b":"#9CC4F2","name":"Level design","ladder":"Craft"},{"id":"C","bg":"#5A3A16","panel":"#3B250B","a":"#FFCB57","b":"#F3A6A0","name":"Look and atmosphere","ladder":"Craft"},{"id":"D","bg":"#2A2A55","panel":"#1A1A3A","a":"#F7B267","b":"#A9B4FF","name":"World and story","ladder":"Craft"}],"videos":[{"id":"1","slug":"01","title":"The game loop","ladder":"Code","world":"1","file":"01-the-game-loop.mp4","dur":52,"games":["Street Fighter","Super Mario Bros."],"wide":true,"text":"Every game you’ve ever played is doing the same three things, over and over, about sixty times a second. First, it reads your input. Did you press jump? Second, it updates the world. Mario moves, enemies move, the timer ticks down. Third, it draws a new frame on the screen. Then it does it all again. That’s the game loop, and it’s the heartbeat of every game. Fighting games make it visible. In Street Fighter, every attack is measured in frames, because the game updates its logic a fixed number of times per second. Pros talk about a move being two frames too slow, and they’re talking about this loop. Input, update, draw. Repeat forever. Next level: how things move smoothly, whatever the computer."},{"id":"2","slug":"02","title":"Vectors and delta time","ladder":"Code","world":"1","file":"02-vectors-and-delta-time.mp4","dur":55,"games":["Space Invaders","Asteroids"],"wide":true,"text":"In Space Invaders, the aliens speed up as you shoot them down. Here’s the twist: that started as a hardware limitation. With fewer aliens to draw, the machine ran each loop faster, so they moved faster. The designer kept it, because it made the game tense. Modern games can’t leave speed up to luck. So they use delta time: the seconds since the last frame. Multiply movement by delta time, and a character crosses the screen in the same time on a slow laptop or a fast gaming PC. The movement itself is vectors. Position, velocity, acceleration, each one an arrow with a direction and a length. Asteroids is pure vectors. Thrust adds to your velocity, and the ship keeps drifting after you let go. Next level: what happens when two things touch."},{"id":"3","slug":"03","title":"Collision","ladder":"Code","world":"1","file":"03-collision.mp4","dur":51,"games":["Super Mario Bros.","Street Fighter"],"wide":true,"text":"When Mario lands on a platform, the game doesn’t see a mushroom kingdom. It sees two rectangles overlapping. Collision is two jobs. First, detection: are these two shapes touching? Most games use simple boxes and circles, because they’re fast to check, even when the art is detailed. Second, response: what happens now? Push Mario back on top of the platform. Bounce the ball. Take damage. Fighting games split this further. Every character has hurtboxes, where they can be hit, and attacks have hitboxes, where they can hit. When a hitbox touches a hurtbox, the hit lands. Turn on the hitbox view in Street Fighter training mode and you’ll see a fight between colored rectangles. Next level: why some controls feel amazing and others feel stiff."},{"id":"4","slug":"04","title":"Input and game feel","ladder":"Code","world":"1","file":"04-input-and-game-feel.mp4","dur":51,"games":["Celeste","Vlambeer games","Super Smash Bros."],"wide":true,"text":"In Celeste, you can jump a split second after running off a ledge. That’s not a bug. It’s on purpose. It’s called coyote time, like the cartoon coyote running on air. Celeste is full of tricks like this. Press jump a moment before you land, and the game remembers it and jumps the instant you touch down. That’s input buffering. Players never notice these tricks. They just feel like the controls are fair. The other half of game feel is juice. Screen shake, a tiny freeze when a hit lands, particles, sound. Smash Bros. freezes both fighters for a moment on a big hit, so it feels heavy. Remove all of that and the same game feels dead. Game feel is invisible when it’s done right. Next level: how games organize all their moving parts."},{"id":"5","slug":"05","title":"State and architecture","ladder":"Code","world":"1","file":"05-state-and-architecture.mp4","dur":53,"games":["Pac-Man","Overwatch"],"wide":true,"text":"The ghosts in Pac-Man look like they’re thinking. They’re not. They’re switching between a few states. Chase, where they hunt you. Scatter, where they retreat to their corners. And frightened, when you eat a power pellet and they turn blue and run. A few rules decide when to switch. That’s a finite state machine, and it runs enemies, menus and characters in almost every game. As games grow, they need structure. Scenes split the game into screens and levels. Events let parts talk without knowing about each other. And many big games use an entity component system: objects are just bags of data, and systems process them in bulk. Overwatch’s team gave a well-known talk about building their game this way. If you’ve built backends, this part will feel familiar. Next world: into the engine."},{"id":"6","slug":"06","title":"Godot fundamentals","ladder":"Code","world":"2","file":"06-godot-fundamentals.mp4","dur":54,"games":["Brotato","Dome Keeper","Cassette Beasts"],"wide":true,"text":"Brotato, Dome Keeper, Cassette Beasts. Three hit indie games, all made in Godot, a free and open source engine. Godot thinks in nodes. A node does one thing: draws a sprite, plays a sound, detects a collision. You snap nodes together into a tree, and that tree becomes a scene. A player is a scene. A bullet is a scene. A whole level is a scene made of other scenes. Then there are signals. When something happens, a node announces it: “I got hit”, “the timer ran out”. Any other node can listen and react, without the two being tied together. If you’ve used events in web development, this will click right away. Everything you learned in World 1 still happens. The engine just runs the loop for you. Next level: how 2D worlds are drawn and followed by the camera."},{"id":"7","slug":"07","title":"Sprites, tilemaps and cameras","ladder":"Code","world":"2","file":"07-sprites-tilemaps-and-cameras.mp4","dur":55,"games":["Rayman Legends","Celeste","Stardew Valley"],"wide":true,"text":"The farm in Stardew Valley isn’t one giant picture. It’s a grid of small tiles, reused thousands of times. That’s a tilemap. Artists draw a set of pieces, grass, path, fence, water edge, and the level is painted with them like stamps. It saves memory, and it makes building levels fast. Then comes depth. In Rayman Legends, the background is split into layers that scroll at different speeds. Far mountains move slowly, close bushes move fast, and a flat 2D game suddenly feels deep. That’s parallax. And the camera matters more than you’d think. Celeste locks the camera to each room, so you always see the whole challenge. Other games follow the player with a small dead zone, so the screen doesn’t jitter on every step. Next level: bringing characters to life with animation."},{"id":"8","slug":"08","title":"Animation","ladder":"Code","world":"2","file":"08-animation.mp4","dur":55,"games":["Prince of Persia (1989)","Dead Cells"],"wide":true,"text":"In 1989, Jordan Mechner filmed his brother running and jumping, then traced him frame by frame. That’s why the original Prince of Persia moved like a real person. Game animation still works on the same idea: a sprite sheet is a strip of drawings, played in order, fast enough to look like motion. But the clever part is choosing which animation plays. An animation state machine watches the character. Standing still: idle. Moving: run. In the air: jump. Hit: flinch. Dead Cells found a shortcut. The team animated 3D models, then rendered them into 2D pixel art frames. It looks hand drawn, but it was much faster to make and change. Smooth animation isn’t just art. It’s code deciding what to show, every frame. Next level: physics engines."},{"id":"9","slug":"09","title":"Physics engines","ladder":"Code","world":"2","file":"09-physics-engines.mp4","dur":55,"games":["Angry Birds","Half-Life 2"],"wide":true,"text":"When a tower collapses in Angry Birds, nobody animated that. A physics engine worked it out, live. Angry Birds runs on Box2D, a free 2D physics engine. You give objects a shape, a mass, and a little friction and bounce, and the engine handles gravity, collisions and stacking. Every launch falls apart differently. Half-Life 2 made physics part of the gameplay. With the gravity gun, you grab saw blades, crates and barrels and throw them. Puzzles were built on weight and balance. But here’s the catch: most platformers don’t use real physics for the player. Real physics feels floaty and unfair. So the hero is usually moved by hand-written code, while crates, ragdolls and debris use the physics engine. Knowing when to fake it is the skill. Next world: game systems."},{"id":"10","slug":"10","title":"AI and pathfinding","ladder":"Code","world":"3","file":"10-ai-and-pathfinding.mp4","dur":55,"games":["Pac-Man","Halo 2"],"wide":true,"text":"Each Pac-Man ghost hunts you differently, and it takes just one rule each. Blinky aims straight at you. Pinky aims a few tiles ahead of you, to cut you off. Inky uses both your position and Blinky’s, so he’s hard to predict. And Clyde chases you until he gets close, then wanders off. Four tiny rules, and players swear the ghosts are working together. To actually get somewhere, enemies need pathfinding. The classic is A star: it explores the map, always trying the step that looks closest to the goal, and finds a short path around walls. 3D games use navigation meshes, a map of walkable floor. For decisions, Halo 2 popularized behavior trees: a branching checklist. Am I hurt? Take cover. Can I see the player? Shoot. Otherwise, patrol. Next level: sound."},{"id":"11","slug":"11","title":"Audio","ladder":"Code","world":"3","file":"11-audio.mp4","dur":55,"games":["Super Mario World","Doom (2016)"],"wide":true,"text":"In Super Mario World, when you jump on Yoshi, a drum beat joins the music. Same song, one new layer. You feel it before you notice it. That’s adaptive music. Instead of one fixed track, the game has layers, and turns them up or down based on what’s happening. Doom, from 2016, does this with heavy metal. Exploring, the music stays low. The moment demons show up, it explodes into full combat mode. Sound effects do half the work of game feel. A sword hit with no sound feels like a miss. Footsteps change on grass, metal and water, so you know where you are without looking. And good mixing keeps the important sounds, like an enemy behind you, above the noise. Turn the sound off in your favorite game and watch how much it loses. Next level: menus, the HUD and saving."},{"id":"12","slug":"12","title":"UI, menus and saving","ladder":"Code","world":"3","file":"12-ui-menus-and-saving.mp4","dur":52,"games":["Dead Space","Resident Evil"],"wide":true,"text":"Dead Space has almost no HUD. Your health is a glowing bar down the character’s spine. Your ammo is projected from the gun. UI is everything that tells the player what’s going on: health, ammo, maps, menus. Most games put it on top of the screen. Dead Space put it inside the world, so you never look away from the horror. That’s called diegetic UI. Then there’s saving. Under the hood, a save is just data: your position, your inventory, which doors are open, written to a file and read back later. The design question is when players can save. In the classic Resident Evil games, you could only save at a typewriter, and only if you had an ink ribbon. Saving itself became a resource, and that made every room scarier. Next level: worlds built by code."},{"id":"13","slug":"13","title":"Procedural generation","ladder":"Code","world":"3","file":"13-procedural-generation.mp4","dur":54,"games":["Minecraft","Spelunky","No Man’s Sky"],"wide":true,"text":"No Man’s Sky has over eighteen quintillion planets. Nobody designed them. Math did. Procedural generation means the game builds content from rules, using random numbers. The trick is the seed: one number that starts the randomness. Same seed, same world, every time. That’s why Minecraft players can share a seed and explore the exact same map. Minecraft’s hills come from noise, smooth random values that rise and fall like real terrain. Spelunky takes a different approach. Designers made lots of small handmade rooms, and the game stitches them together by rules, so every level is new but still feels designed. Pure randomness is boring. The art is mixing rules, randomness and handmade pieces. Next world: the advanced stuff."},{"id":"14","slug":"14","title":"3D basics","ladder":"Code","world":"4","file":"14-3d-basics.mp4","dur":56,"games":["Super Mario 64"],"wide":true,"text":"In Super Mario 64, the camera is a character. Lakitu, flying behind Mario, filming the whole adventure. Nintendo gave the camera a face because 3D cameras were brand new, and players needed to understand it. 3D adds one axis, but the ideas from 2D still hold. Every object has a transform: where it is, how it’s rotated, and how big it is. Its shape is a mesh, a net of triangles. Its look is a material: color, shine, roughness. And nothing is visible without lights. The camera is the hardest part to get right. Too close and you can’t see enemies. Too far and you lose the character. Behind walls, it has to slide in or fade the wall out. Mario 64 handed players buttons to fix it themselves. Next level: shaders, the code that paints every pixel."},{"id":"15","slug":"15","title":"Shaders","ladder":"Code","world":"4","file":"15-shaders.mp4","dur":53,"games":["The Legend of Zelda: Breath of the Wild","Borderlands"],"wide":true,"text":"Why does Breath of the Wild look like a painting while other games look like photos? Same idea, different shaders. A shader is a small program that runs on the graphics card, for every vertex and every pixel, every frame. The vertex shader decides where each point of a model goes on screen. The fragment shader decides the color of each pixel. That’s where a game’s style lives. Breath of the Wild uses cel shading: lighting in a few flat steps instead of a smooth gradient, so it looks hand painted. Borderlands draws thick black outlines around everything, like a comic book. Water ripples, a character dissolving into sparks, the flash when an enemy gets hit: shaders. Shaders are where code and art meet. Next level: playing together over the internet."},{"id":"16","slug":"16","title":"Multiplayer networking","ladder":"Code","world":"4","file":"16-multiplayer-networking.mp4","dur":52,"games":["Counter-Strike","Street Fighter 6"],"wide":true,"text":"You shot him first. The replay proves it. But you still died. Welcome to netcode. Data takes time to travel. Even a fast connection means your opponent is a few frames in the past. Most shooters use a server that has the final say, so nobody can cheat by lying about where they are. To keep your own movement smooth, your game predicts what will happen and corrects itself if it was wrong. Counter-Strike adds lag compensation. When you shoot, the server rewinds time to what you saw, and checks the hit there. Fighting games go further with rollback. Street Fighter 6 guesses your opponent’s next input, and if the guess was wrong, it rewinds a few frames and replays them, so fast you barely notice. Multiplayer is the hardest code in games. Next level: shipping it."},{"id":"17","slug":"17","title":"Shipping and performance","ladder":"Code","world":"4","file":"17-shipping-and-performance.mp4","dur":55,"games":["Stardew Valley"],"wide":true,"text":"Stardew Valley was made by one person, Eric Barone, in about four years. A big part of that was the last stretch: polish, bugs, and getting it out the door. At sixty frames per second, each frame has about sixteen milliseconds. Input, physics, AI, audio and drawing all have to fit. Go over, and the game stutters. That’s why developers use a profiler, a tool that shows exactly where every millisecond goes, so you fix the real slowdown instead of guessing. Shipping also means exporting builds for each platform, testing on slow machines, and watching strangers play. The first ninety percent of a game is fun. The last ten percent feels like another ninety. A small finished game teaches more than a huge unfinished one. That’s the code ladder. Next: the craft ladder."},{"id":"C1","slug":"C01","title":"Core loop and mechanics","ladder":"Craft","world":"A","file":"C01-core-loop-and-mechanics.mp4","dur":53,"games":["Hades","Tetris"],"wide":true,"text":"Why do you keep saying “one more run” in Hades? Because of its core loop. The core loop is the small set of actions you repeat for the whole game. In Hades: fight through rooms, pick up powers, die, go home, spend what you earned, try again. Every run is different, but the loop never changes. And each step leads into the next. Designers use a lens called MDA: mechanics, dynamics, aesthetics. Mechanics are the rules. Dynamics are what happens when players use them. Aesthetics are the feelings that come out. Tetris has almost no mechanics: move, rotate, drop. But the dynamics, pieces piling up faster and faster, create pure panic. Before art or story, ask one question: is the loop fun on its own? Next level: why players keep coming back."},{"id":"C2","slug":"C02","title":"Motivation and rewards","ladder":"Craft","world":"A","file":"C02-motivation-and-rewards.mp4","dur":52,"games":["Diablo","The Legend of Zelda: Breath of the Wild"],"wide":true,"text":"In Diablo, you kill a monster and something drops. Maybe junk. Maybe the best item you’ll ever find. You never know, so you kill one more. That’s a variable reward, the same pull as a slot machine. It works, and designers should use it carefully. But it’s only one reason people play. Some players want mastery, getting better at something hard. Some want to explore, to see what’s over the hill. Some want to collect, or to finish the story. Breath of the Wild hides nine hundred little Korok seeds across its map. Nobody needs all of them. They exist to reward curiosity: every odd-looking rock or ring of flowers might be hiding something. So players keep poking at the world. Know which kind of player you’re making the game for. Next level: difficulty and pacing."},{"id":"C3","slug":"C03","title":"Difficulty and pacing","ladder":"Craft","world":"A","file":"C03-difficulty-and-pacing.mp4","dur":52,"games":["Celeste","Resident Evil 4"],"wide":true,"text":"Celeste is a brutally hard game that almost everyone can finish. How? The main path is tough but fair. The truly cruel challenges, like the B-side levels and the golden strawberries, are optional, for players who want them. And an assist mode lets anyone slow the game down. Hard for those who want it, reachable for everyone. Pacing is the rhythm between tension and rest. After a big fight, a quiet room. After a hard section, a checkpoint. Without the calm, the intense moments stop feeling intense. Resident Evil 4 adjusted its difficulty quietly. If you kept dying, enemies got a bit weaker. If you were doing great, they got tougher. Most players never knew. A good difficulty curve feels like it was made for you. Next level: playtesting."},{"id":"C4","slug":"C04","title":"Playtesting","ladder":"Craft","world":"A","file":"C04-playtesting.mp4","dur":53,"games":["Half-Life"],"wide":true,"text":"While making Half-Life, Valve sat people down to play the game and watched in silence. No hints, no help. Just notes. If a player got lost, the level was wrong, not the player. If they missed a puzzle, the clue wasn’t clear enough. If they got bored, that section got cut or changed. Valve played and rebuilt the game over and over, until strangers could get through it without anyone explaining a thing. This is the most important craft skill, and the hardest for developers. You know how your game works, so you can’t see it fresh. The only way is to watch someone else. Don’t explain. Don’t defend. Write down where they hesitate, where they smile, and where they put the controller down. Your players are always right about the problem, not always about the fix. Next world: level design."},{"id":"C5","slug":"C05","title":"Teaching without words","ladder":"Craft","world":"B","file":"C05-teaching-without-words.mp4","dur":49,"games":["Super Mario Bros.","Mega Man X"],"wide":true,"text":"The first screen of Super Mario Bros. is a full tutorial, and it doesn’t have a single word. You start on the left with empty space to the right, so you know where to go. A Goomba walks toward you. Touch it and you lose, so you learn to jump. Then a block with a question mark. Hit it, and a mushroom slides out, bounces off a pipe and comes back toward you. Even if you’re scared of it, it’s very hard to avoid. You learn that mushrooms are good. The pattern is: introduce an idea safely, test it, then twist it. Mega Man X does the same with the wall jump. You fall into a pit, and the only way out is to discover the move yourself. The best tutorials don’t feel like tutorials. Next level: guiding the player without arrows."},{"id":"C6","slug":"C06","title":"Guiding the player","ladder":"Craft","world":"B","file":"C06-guiding-the-player.mp4","dur":50,"games":["The Legend of Zelda: Breath of the Wild","Uncharted"],"wide":true,"text":"Walt Disney called the castle at Disneyland a “weenie”: a big landmark you can see from anywhere, pulling you down Main Street. Game designers use the same trick. In Breath of the Wild, there’s always something on the horizon. A tower, a strange glow, a shrine. You don’t need a quest marker. You see it, and you want to go there. Nintendo even shaped the land with hills that hide what’s behind them, so you’re always curious about the next view. Other games use color. In Uncharted, ledges you can grab are often painted or worn in a lighter color. Light does it too: in a dark corridor, you walk toward the lit door without thinking. Good guidance feels like your own idea. Next level: building levels out of grey boxes."},{"id":"C7","slug":"C07","title":"Greyboxing","ladder":"Craft","world":"B","file":"C07-greyboxing.mp4","dur":52,"games":["Portal"],"wide":true,"text":"Before a level gets beautiful, it’s ugly on purpose. Plain grey boxes. That’s greyboxing, also called blockout. Designers build the level from simple shapes: floors, walls, ramps, cover. Then they play it. Is the jump too far? Is the room too big? Can enemies shoot you from somewhere unfair? Moving a grey box takes seconds. Moving a finished, detailed wall can take an artist days. So the space has to play well before it looks good. Portal is a nice reminder of how much a simple space can do. Its test chambers are mostly clean white walls, and the fun comes entirely from the layout. Try it yourself. Take your favorite level from any game and rebuild it from memory with boxes. You’ll quickly see why every wall is where it is. Next level: space and flow."},{"id":"C8","slug":"C08","title":"Space and flow","ladder":"Craft","world":"B","file":"C08-space-and-flow.mp4","dur":54,"games":["Dark Souls","Counter-Strike"],"wide":true,"text":"In Dark Souls, you fight through a long, scary area. Then you open a door, and you’re back at the start, at Firelink Shrine. That moment is pure level design. Dark Souls is built on shortcuts. The world folds back on itself, so every new area loops home. It makes the world feel connected and gives you a huge sense of progress. Layout also shapes combat. Counter-Strike’s most famous map, Dust 2, has three main routes between the teams. Narrow choke points create tense standoffs. Open areas reward good aim. Routes that connect let teams rotate and surprise each other. Change one corridor, and the whole game plays differently. When you look at a level, don’t just see walls. See the routes, the loops, the choke points, and where players will meet. Next world: look and atmosphere."},{"id":"C9","slug":"C09","title":"Composition and color","ladder":"Craft","world":"C","file":"C09-composition-and-color.mp4","dur":49,"games":["Team Fortress 2","Mirror’s Edge"],"wide":true,"text":"In Team Fortress 2, you can tell which class someone is from their shadow alone. The Heavy is huge and square. The Scout is thin and fast. The Spy is tall and sharp. That was a deliberate design choice. In the middle of a chaotic fight, players have a split second to read the screen. Shape, contrast and color decide what they notice first. A good trick: turn a screenshot black and white. If the important things still stand out, the composition works. Mirror’s Edge goes further. The city is almost all white, and the things you can run on, climb or jump to are painted red. Color becomes a path. Your eye finds the route before your brain does. Every color on screen should have a job. Next level: lighting."},{"id":"C10","slug":"C10","title":"Lighting","ladder":"Craft","world":"C","file":"C10-lighting.mp4","dur":54,"games":["Limbo","Inside","Alan Wake"],"wide":true,"text":"Take the same room. Light it with cold blue from above, and it’s a horror game. Light it with a warm orange lamp, and it’s cozy. Nothing else changed. Lighting is mood first. Limbo and Inside tell their whole stories with almost no words, just silhouettes, fog and shafts of light. You feel dread before anything bad happens. Lighting is also direction. In a dark space, your eye goes straight to the brightest spot, and your feet follow. Designers put the exit there. And sometimes light is the gameplay. In Alan Wake, enemies are wrapped in darkness. You have to burn it away with your flashlight before your gun can hurt them. Light becomes a weapon and a resource at the same time. Before you add a single prop, ask what the light is saying. Next level: art direction."},{"id":"C11","slug":"C11","title":"Art direction","ladder":"Craft","world":"C","file":"C11-art-direction.mp4","dur":58,"games":["Return of the Obra Dinn","Cuphead","Hollow Knight"],"wide":true,"text":"Return of the Obra Dinn was made almost entirely by one person, Lucas Pope, in two colors. Black and white pixels. And it looks unforgettable. That’s art direction: choosing a style, and sticking to it everywhere. Realism is the hardest and most expensive style there is. Small teams win by picking something they can actually finish. Cuphead copied the look of 1930s cartoons, drawn by hand, frame by frame, with watercolor backgrounds. Hollow Knight uses a hand-drawn, gloomy bug kingdom with a tiny, simple hero. Each one is instantly recognizable from one screenshot. Before making art, make a style sheet: a small palette, the shapes you’ll use, and a handful of reference images. Then every new asset gets checked against it. A consistent simple style beats an inconsistent fancy one. Next level: sound as feeling."},{"id":"C12","slug":"C12","title":"Sound and music as feeling","ladder":"Craft","world":"C","file":"C12-sound-and-music-as-feeling.mp4","dur":51,"games":["Journey","Shadow of the Colossus"],"wide":true,"text":"The music in Journey became the first video game score ever nominated for a Grammy. And it barely works as background music. It reacts to you. As you slide down dunes, it soars. When you’re alone in the cold, it shrinks to a few notes. When you meet another player, it swells. The music is telling you how to feel about what you’re doing. Silence is a tool too. In Shadow of the Colossus, you ride across huge, empty lands with almost no music. Just wind and hooves. Then a colossus appears, and the music crashes in. The silence is what makes that moment hit so hard. Try this: play a scene with three different tracks. Heroic, sad, creepy. The same images will tell three different stories. Next world: world and story."},{"id":"C13","slug":"C13","title":"Environmental storytelling","ladder":"Craft","world":"D","file":"C13-environmental-storytelling.mp4","dur":56,"games":["BioShock","Dark Souls"],"wide":true,"text":"A table set for a party. Streamers on the ceiling. Everything covered in dust and water. Nobody tells you what happened in BioShock’s underwater city, Rapture. The rooms do. Environmental storytelling means the space itself tells the story. Where the bodies fell. What’s written on the walls. Which door was barricaded, and from which side. Players become detectives, and a story they piece together sticks far better than one they’re told. Dark Souls pushes this to the extreme. There’s almost no cutscene explaining the plot. The history of the world is hidden in item descriptions, the shape of the ruins, and where enemies stand. Fans have spent years assembling the story, and that’s part of the fun. Next time you enter a room in a game, ask: what happened here before I arrived? Next level: world building."},{"id":"C14","slug":"C14","title":"World building","ladder":"Craft","world":"D","file":"C14-world-building.mp4","dur":57,"games":["Hollow Knight","The Elder Scrolls"],"wide":true,"text":"Hollow Knight’s kingdom, Hallownest, feels ancient. Like it had a whole civilization, rose, and fell, long before you got there. That feeling comes from world building: deciding the history, the rules and the groups in your world before you write the plot. Who ruled here? What went wrong? What do different people believe? Most of it never appears directly in the game. But it shapes every area, every enemy and every character, so the world feels consistent. The Elder Scrolls games take a different route. They fill the world with in-game books, on history, religion and even cooking, written by characters inside the world. Most players never read them. The ones who do find a world that feels endless. Start small: one page with your world’s history, its groups, and one rule that makes it different. Next level: narrative and dialogue."},{"id":"C15","slug":"C15","title":"Narrative and dialogue","ladder":"Craft","world":"D","file":"C15-narrative-and-dialogue.mp4","dur":50,"games":["Disco Elysium","The Witcher 3"],"wide":true,"text":"Disco Elysium is an RPG with almost no combat. You talk. And your own skills talk back to you, like voices in your head, arguing over what to say next. Game narrative is different from a movie because the player makes choices. A branching dialogue is a tree: each choice opens new lines and closes others. The challenge is to make choices that matter, without the story exploding into thousands of branches nobody can write. The Witcher 3’s Bloody Baron quest is a famous example. There’s no clean good ending. Whatever you choose, someone gets hurt, and the game respects that you made a hard call. And write short. Players skip long text. One sharp line beats a paragraph. Next level: characters."},{"id":"C16","slug":"C16","title":"Characters","ladder":"Craft","world":"D","file":"C16-characters.mp4","dur":49,"games":["Hades"],"wide":true,"text":"In Hades, you die over and over. And every time you come home, the characters have something new to say about how you died. Supergiant wrote a huge amount of dialogue so characters could react to what you actually did: the boss that beat you, the weapon you used, the friend you helped last run. Dying, the most frustrating part of most games, became something to look forward to. Memorable characters need a clear want, a distinct way of talking, and a reaction to the player. If a character says the same line no matter what you do, they feel like furniture. If they notice you, they feel alive. That’s the end of the ladder. Code makes the game run. Craft makes people remember it. Go make something small, and finish it."}]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase();
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('gd-' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('gd-' + k, JSON.stringify(v)); } catch {} };
+const seen = new Set(load('seen', [])), favs = new Set(load('favs', []));
+const W = Object.fromEntries(worlds.map(w => [w.id, w])), byId = Object.fromEntries(videos.map(v => [v.id, v]));
+const vars = w => `--bg:${w.bg};--panel:${w.panel};--a:${w.a};--b:${w.b}`;
+const poster = v => `out/posters/${v.slug}.jpg`;
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const f = {ladder: '', world: '', game: '', seen: '', q: '', fav: false};
+let shown = videos, cur = null, fmt = load('fmt', 'vertical');
+for (const v of videos) v.hay = plain([v.id, v.title, W[v.world].name, ...v.games, v.text].join(' '));
+
+$('game').insertAdjacentHTML('beforeend', [...new Set(videos.flatMap(v => v.games))].sort((a, b) => a.localeCompare(b)).map(g => `<option>${esc(g)}</option>`).join(''));
+
+function progress() {
+  $('steps').innerHTML = videos.map(v => `<button data-play="${v.id}" title="${esc(v.id + ' ' + v.title)}" aria-label="${esc('Fase ' + v.id + ', ' + v.title)}"><i style="${seen.has(v.id) ? 'background:' + W[v.world].bg : ''}"></i></button>`).join('');
+  $('count').textContent = seen.size ? `${seen.size} de ${videos.length} vistos` : 'Nenhum visto ainda';
+  const n = videos.find(v => !seen.has(v.id)) ?? videos[0];
+  $('next').dataset.play = n.id; $('next').style = vars(W[n.world]);
+  $('next').innerHTML = `<img src="${poster(n)}" alt=""><span class="bar"><span class="play"><svg viewBox="0 0 20 20"><path d="M3 1l15 9-15 9z"/></svg></span><span><small>${seen.size && seen.size < videos.length ? 'Continue na' : 'Comece pela'} fase ${n.id}</small><strong>${esc(n.title)}</strong></span></span>`;
+}
+function render() {
+  const q = plain(f.q.trim());
+  shown = videos.filter(v => (!f.ladder || v.ladder === f.ladder) && (!f.world || v.world === f.world) && (!f.game || v.games.includes(f.game))
+    && (!f.seen || seen.has(v.id) === (f.seen === 'yes')) && (!f.fav || favs.has(v.id)) && q.split(/\s+/).every(t => v.hay.includes(t)));
+  $('ladder').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.ladder));
+  $('fav').setAttribute('aria-pressed', f.fav);
+  $('chips').dataset.on = f.world ? 1 : 0;
+  $('chips').innerHTML = worlds.filter(w => !f.ladder || w.ladder === f.ladder).map(w => `<button data-w="${w.id}" aria-pressed="${w.id === f.world}" style="${vars(w)}">${esc(w.name)}</button>`).join('');
+  $('list').innerHTML = worlds.map(w => {
+    const vs = shown.filter(v => v.world === w.id);
+    return vs.length ? `<section class="world" style="${vars(w)}"><div class="wrap"><header><h2>${esc(w.name)}</h2><span>${w.ladder === 'Code' ? 'Código' : 'Design'}, ${vs.length} ${vs.length > 1 ? 'vídeos' : 'vídeo'}</span></header><div class="grid">${vs.map(v => `
+      <article class="card${seen.has(v.id) ? ' done' : ''}"><button class="open" data-play="${v.id}"><span class="pic"><img src="${poster(v)}" alt="" loading="lazy"></span><span class="info"><span class="lv">${v.id}</span><span><h3>${esc(v.title)}</h3><p>${esc(v.games.join(', '))}</p><p>${mmss(v.dur)}</p></span></span></button>
+      <button class="heart" data-fav="${v.id}" aria-pressed="${favs.has(v.id)}" aria-label="${esc('Favoritar ' + v.title)}"><svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.5 2.500 12 2.500 8.300 2.500 5.500 4.700 3.500 7.200 3.500c2 0 3.700 1 4.800 3 1.100-2 2.800-3 4.800-3 2.500 0 4.700 2 4.700 4.800 0 3.700-2.500 7.200-9.500 12.200z"/></svg></button></article>`).join('')}</div></div></section>` : '';
+  }).join('') || '<div class="none"><h2>Nenhum vídeo com esses filtros</h2><button class="solid" id="clear">Limpar filtros</button></div>';
+}
+function clear() { Object.assign(f, {ladder: '', world: '', game: '', seen: '', q: '', fav: false}); for (const i of ['q', 'game', 'seen']) $(i).value = ''; render(); }
+
+/* player: previous and next follow the filtered list */
+const queue = () => shown.includes(cur) ? shown : videos;
+function source(at = 0, go = true) {
+  const kind = fmt === 'horizontal' && cur.wide ? 'horizontal' : 'vertical', vid = $('vid');
+  $('dlg').classList.toggle('wide', kind === 'horizontal');
+  $('fmt').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === kind); b.disabled = b.dataset.v === 'horizontal' && !cur.wide; });
+  vid.src = `out/${kind}/${cur.file}` + (at ? `#t=${at}` : '');
+  vid.defaultPlaybackRate = vid.playbackRate = +$('rate').value;
+  if (go) vid.play().catch(() => {});
+}
+function play(id) {
+  if (!byId[id]) return;
+  leaveChat(); cur = byId[id];
+  const w = W[cur.world], l = queue(), i = l.indexOf(cur);
+  $('dlg').style = vars(w); $('ptitle').textContent = cur.title;
+  $('pmeta').textContent = `Fase ${cur.id}, ${w.name}`;
+  for (const [b, v, t] of [['prev', l[i - 1], 'Anterior'], ['fwd', l[i + 1], 'Próximo']]) { $(b).disabled = !v; $(b).dataset.id = v?.id ?? ''; $(b).innerHTML = v ? `<small>${t}</small>${esc(v.title)}` : ''; }
+  if (!$('dlg').open) $('dlg').showModal();
+  history.replaceState(null, '', '#' + id); source(); openChat();
+}
+const watched = () => { if (cur && !seen.has(cur.id)) { seen.add(cur.id); save('seen', [...seen]); } };
+$('vid').addEventListener('timeupdate', () => { const v = $('vid'); if (v.duration && v.currentTime > v.duration * .9) watched(); });
+$('vid').addEventListener('ended', () => { watched(); if ($('auto').checked && !$('fwd').disabled && !busy && !$('msg').value.trim() && document.activeElement !== $('msg')) play($('fwd').dataset.id); });
+$('dlg').addEventListener('close', () => { leaveChat(); $('vid').pause(); $('vid').removeAttribute('src'); $('vid').load(); history.replaceState(null, '', location.pathname + location.search); progress(); render(); });
+$('close').onclick = () => $('dlg').close();
+$('prev').onclick = $('fwd').onclick = e => play(e.currentTarget.dataset.id);
+$('fmt').onclick = e => { const v = e.target.dataset.v; if (v && v !== fmt) { fmt = v; save('fmt', v); source($('vid').currentTime, !$('vid').paused); } };
+$('rate').onchange = () => $('vid').playbackRate = +$('rate').value;
+$('auto').checked = load('auto', true); $('auto').onchange = () => save('auto', $('auto').checked);
+
+/* tutor: needs the local server (npm start); the conversation of each lesson stays in this browser */
+const chats = load('chats', {}), drafts = {};
+const TIPS = ['Explica mais simples', 'Mostra em código', 'Dá outro exemplo de jogo', 'Me testa sobre esta aula'];
+const ERR = {login: 'O login do Claude expirou. Rode claude no terminal e entre de novo.', limit: 'Você chegou ao limite de uso do Claude por agora. Tente mais tarde.', timeout: 'O Claude demorou demais para responder. Tente de novo.', failed: 'O Claude não conseguiu responder. Tente de novo.'};
+let busy = null, link = 'wait';
+function md(src) {
+  const inline = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>');
+  return src.split('```').map((part, i) => {
+    if (i % 2) return `<pre><code>${esc(part.replace(/^[\w-]*\n/, '').trimEnd())}</code></pre>`;
+    let html = '', list = [], para = [];
+    const flush = () => { if (para.length) html += `<p>${para.join('<br>')}</p>`; if (list.length) html += `<ul>${list.map(l => `<li>${l}</li>`).join('')}</ul>`; para = []; list = []; };
+    for (const l of part.split('\n')) {
+      const b = /^\s*(?:[-*]|\d+\.)\s+(.*)/.exec(l);
+      if (!l.trim()) flush(); else if (b) { if (para.length) flush(); list.push(inline(b[1])); } else { if (list.length) flush(); para.push(inline(l)); }
+    }
+    flush(); return html;
+  }).join('');
+}
+function drawChat() {
+  const c = chats[cur.id] ?? [], log = $('log'), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 80, on = link === 'on';
+  log.innerHTML = c.map(m => m.role === 'user' ? `<div class="me">${esc(m.text)}</div>` : `<div class="bot">${m.text ? md(m.text) : '<p class="wait">Pensando…</p>'}</div>`).join('')
+    || `<p class="hint">${{on: 'Pergunte qualquer coisa sobre esta aula. O Claude sabe qual vídeo você está vendo e em que ponto parou.', wait: 'Conectando ao Claude…',
+      off: 'Para conversar com o Claude, abra o curso pelo arquivo <b>Abrir aulas.command</b>, na pasta do projeto.',
+      login: 'O Claude não está conectado. Abra o Terminal, rode <code>claude</code>, faça login e volte aqui.'}[link]}</p>${link === 'login' ? '<button class="solid" id="again">Tentar de novo</button>' : ''}`;
+  $('tips').innerHTML = on && !busy ? TIPS.map(t => `<button data-tip="${t}">${t}</button>`).join('') : '';
+  $('tips').classList.toggle('row', c.length > 0);
+  if (stick || busy?.fresh) log.scrollTop = log.scrollHeight;
+  $('wipe').hidden = !c.length || !!busy;
+  $('send').textContent = busy ? 'Parar' : 'Enviar'; $('send').disabled = !busy && (!on || !$('msg').value.trim());
+}
+const oops = t => { $('oops').hidden = !t; $('oops').textContent = t ?? ''; };
+async function connect() {
+  if (!location.protocol.startsWith('http')) link = 'off';
+  else try { const r = await fetch('/tutor/status'); link = r.ok ? (await r.json()).ready ? 'on' : 'login' : 'off'; } catch { link = 'off'; }
+  if (cur) drawChat();
+}
+function openChat() { oops(); $('msg').value = drafts[cur.id] ?? ''; grow(); drawChat(); $('log').scrollTop = $('log').scrollHeight; if (link !== 'on') connect(); }
+function leaveChat() { if (cur) drafts[cur.id] = $('msg').value; busy?.ctrl.abort(); }
+function grow() { const m = $('msg'); m.style.height = '48px'; m.style.height = Math.min(150, m.scrollHeight + 2) + 'px'; }
+async function send(text) {
+  text = text.trim(); if (!text || busy || link !== 'on') return;
+  const id = cur.id, c = chats[id] ??= [], me = busy = {ctrl: new AbortController(), fresh: true}, reply = {role: 'tutor', text: ''};
+  const history = c.slice(-10).map(m => ({role: m.role, text: m.text.slice(0, 8000)}));
+  $('vid').pause(); oops(); c.push({role: 'user', text}, reply); drawChat(); me.fresh = false;
+  let err = null;
+  try {
+    const r = await fetch('/tutor/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, signal: me.ctrl.signal, body: JSON.stringify({id, time: $('vid').currentTime, message: text, history})});
+    if (!r.ok) err = (await r.json()).error;
+    else {
+      const rd = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = '', done = false;
+      for (let x; !(x = await rd.read()).done;) {
+        const lines = (buf + x.value).split('\n'); buf = lines.pop();
+        for (const l of lines) { const e = JSON.parse(l); if (e.text) reply.text += e.text; if (e.error) err = ERR[e.error]; if (e.done) done = true; }
+        if (cur?.id === id) drawChat();
+      }
+      if (!done && !err) err = 'A conexão caiu antes do fim da resposta.';
+    }
+  } catch { if (!me.ctrl.signal.aborted) err = 'O servidor do curso parou. Abra de novo pelo arquivo Abrir aulas.command.'; }
+  busy = null;
+  if (!reply.text) { c.splice(-2); if (cur.id === id) { if (!$('msg').value) $('msg').value = text; grow(); } else drafts[id] ||= text; } // nothing came back: return the question
+  chats[id] = c.slice(-40); save('chats', chats);
+  if (cur.id === id) { drawChat(); oops(err); }
+}
+$('ask').onsubmit = e => { e.preventDefault(); if (busy) return busy.ctrl.abort(); const t = $('msg').value; $('msg').value = ''; grow(); send(t); };
+$('msg').oninput = () => { grow(); $('send').disabled = !busy && (link !== 'on' || !$('msg').value.trim()); };
+$('msg').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) $('ask').requestSubmit(); } };
+$('tips').onclick = e => { if (e.target.dataset.tip) send(e.target.dataset.tip); };
+$('log').onclick = e => { if (e.target.id === 'again') { link = 'wait'; drawChat(); connect(); } };
+$('wipe').onclick = () => { delete chats[cur.id]; save('chats', chats); oops(); drawChat(); };
+
+/* filters */
+$('ladder').onclick = e => { if (e.target.dataset.v == null) return; f.ladder = e.target.dataset.v; if (f.world && f.ladder && W[f.world].ladder !== f.ladder) f.world = ''; render(); };
+$('chips').onclick = e => { const w = e.target.dataset.w; if (w) { f.world = f.world === w ? '' : w; render(); } };
+$('q').oninput = () => { f.q = $('q').value; render(); };
+$('game').onchange = () => { f.game = $('game').value; render(); };
+$('seen').onchange = () => { f.seen = $('seen').value; render(); };
+$('fav').onclick = () => { f.fav = !f.fav; render(); };
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-play]'), h = e.target.closest('[data-fav]');
+  if (p) play(p.dataset.play);
+  if (h) { const id = h.dataset.fav; favs.has(id) ? favs.delete(id) : favs.add(id); save('favs', [...favs]); h.setAttribute('aria-pressed', favs.has(id)); if (f.fav) render(); }
+  if (e.target.id === 'clear') clear();
+});
+/* silent preview on hover */
+if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
+  let timer, pv;
+  const stop = () => { clearTimeout(timer); pv?.remove(); pv = null; };
+  $('list').addEventListener('mouseover', e => {
+    const b = e.target.closest('.open'); if (!b || b.contains(e.relatedTarget)) return;
+    stop(); timer = setTimeout(() => { pv = document.createElement('video'); pv.muted = true; pv.loop = true; pv.playsInline = true; pv.src = `out/vertical/${byId[b.dataset.play].file}`; const el = pv; el.style.opacity = 0; el.onplaying = () => el.style.opacity = 1; b.querySelector('img').after(el); el.play().catch(() => {}); }, 250);
+  });
+  $('list').addEventListener('mouseout', e => { const b = e.target.closest('.open'); if (b && !b.contains(e.relatedTarget)) stop(); });
+}
+progress(); render();
+if (byId[location.hash.slice(1)]) play(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

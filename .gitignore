@@ -1,0 +1,6 @@
+.env
+node_modules/
+.venv/
+out/sheets/
+*.part.mp4
+.DS_Store

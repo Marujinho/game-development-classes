@@ -1,0 +1,23 @@
+import { seg, io, lerp, clamp } from '../draw.js';
+const castle = g => { g.sky('#1D1B3A', '#4A2F55'); for (let i = 0; i < 4; i++) { g.rect(110 + i * 250, 260, 110, 260, { fill: '#FFC97A33', r: 55 }); g.rect(30 + i * 250, 180, 34, 560, '#2C2446'); } g.rect(0, 740, 1000, 260, '#7A5B4A'); for (let i = 0; i < 9; i++) g.rect(i * 125, 740, 118, 24, '#A07C62'); };
+export default [
+  [0, g => { castle(g); const t = g.t % 3, x = lerp(-80, 1080, t / 3), j = t > 1.1 && t < 2, y = j ? 740 - Math.sin((t - 1.1) / .9 * Math.PI) * 210 : 740; g.rect(430, 740, 170, 260, '#0D0B1C'); const tr = g.on('traced him', .5); for (let i = 1; i <= 4 && tr; i++) { const u = t - i * .16; if (u > 0) g.hero(lerp(-80, 1080, u / 3), u > 1.1 && u < 2 ? 740 - Math.sin((u - 1.1) / .9 * Math.PI) * 210 : 740, { s: 1.7, run: u * 2.6, air: u > 1.1 && u < 2, flat: g.ink, al: .22 * tr }); } g.hero(x, y, { s: 1.7, run: t * 2.6, air: j, color: g.ink }); g.tag('1989', 160, 90, { size: 70, fill: g.a }); g.tag('traced from real film', 500, 900, { size: 56, p: g.on('traced him') }); }],
+  ['Game animation still works', g => {
+    const N = 6, f = Math.floor(g.t * 10) % N; g.text('sprite sheet', 500, 80, { size: 60 }); for (let i = 0; i < N; i++) { const x = 40 + i * 155; g.rect(x, 150, 145, 210, { fill: i === f ? g.a : g.bg, r: 12 }); g.hero(x + 70, 340, { s: 1.05, run: i / N, color: i === f ? g.ink : g.a }); }
+    g.arrow(500, 390, 500, 470, { lw: 12, head: 38 }); g.screen(270, 500, 460, 360, () => { g.rect(0, 0, 460, 360, '#7CC7F2'); for (let i = 0; i < 4; i++) g.tree(((i * 190 - g.t * 260) % 760 + 760) % 760 - 100, 300, 1); g.rect(0, 300, 460, 60, '#4FB06A'); g.hero(230, 300, { s: 1.6, run: f / N }); }, { nostand: 1 }); g.text('played fast, it becomes motion', 500, 940, { size: 52, w: 500, al: 1 });
+  }],
+  ['An animation state machine', g => {
+    const c = ['Standing still', 'Moving:', 'In the air', 'Hit:'].map(g.k), sh = g.k('Dead Cells found'), i = g.t < c[0] ? -1 : c.filter(q => g.t >= q).length - 1, t = g.t;
+    if (t < sh) { ['Idle', 'Run', 'Jump', 'Hit'].forEach((s, k) => g.bubble(140 + k * 240, 200, 105, s, i === k, { size: 60 })); for (let k = 0; k < 3; k++) g.arrow(252 + k * 240, 200, 268 + k * 240, 200, { lw: 6, head: 18 }); g.rect(0, 830, 1000, 170, g.bg); const q = i < 0 ? 0 : t - c[i]; g.hero(500, i === 2 ? 830 - Math.abs(Math.sin(q * 3)) * 220 : 830, { s: 2.9, run: i === 1 ? t * 2.4 : undefined, air: i === 2, sad: i === 3, rot: i === 3 ? -.25 : 0, squash: i <= 0 ? .12 * Math.sin(t * 3) : 0, color: i === 3 && q < .15 ? '#fff' : undefined }); }
+    else shortcut(g, t - sh);
+  }],
+  ['Smooth animation isn’t', g => { g.big('Code decides\nwhat to show,\nevery frame', 350, { size: 145, p: seg(g.t, 0, .4) }); g.hero(500, 900, { s: 2, run: g.t * 2.4 }); }],
+];
+function shortcut(g, t) { // 3D figure → pixel frames
+  const pix = io(seg(t, 2.4, 3.4)), a = t * 1.6; g.text(pix < .5 ? '3D model' : '2D pixel frames', 500, 100, { size: 74, fill: g.a });
+  const P = [[-1, 0, -.5], [1, 0, -.5], [1, 0, .5], [-1, 0, .5]], pr = (x, y, z, cx) => { const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a); return [cx + X * (1 + Z * .12), y - Z * 14, Z]; };
+  const box = (cx, x, y, z, w, h, d, c) => { const v = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + p * w, z + q * d]); [0, 1, 2, 3].map(i => { const A = v[i], B = v[(i + 1) % 4], q = pr(A[0], y, A[1], cx), r = pr(B[0], y, B[1], cx); return { z: q[2] + r[2], pts: [q.slice(0, 2), r.slice(0, 2), [r[0], r[1] + h], [q[0], q[1] + h]], i }; }).sort((m, n) => m.z - n.z).forEach(f => g.poly(f.pts, { fill: [c, c + 'DD', c, c + 'CC'][f.i], stroke: g.dark, lw: 3 })); g.poly(v.map(p => pr(p[0], y, p[1], cx).slice(0, 2)), { fill: '#FFE0B8', stroke: g.dark, lw: 3 }); };
+  const fig = cx => { box(cx, -45, 640, 0, 28, 130, 28, '#3A6EA5'); box(cx, 45, 640, 0, 28, 130, 28, '#3A6EA5'); box(cx, 0, 430, 0, 85, 210, 45, '#D9534F'); box(cx, 0, 280, 0, 60, 130, 50, '#F2B880'); };
+  if (pix < .5) fig(500);
+  else { const cv = 26, R = ['...####...', '..######..', '..#oo#o#..', '..######..', '...####...', '.########.', '.########.', '#.######.#', '#.######.#', '..######..', '..##..##..', '..##..##..', '.###..###.']; const off = Math.floor(t * 8) % 4; [0, 1, 2, 3].forEach(k => { const x0 = 40 + k * 240, on = k === off; g.rect(x0, 330, 200, 330, { fill: on ? g.a + '55' : g.bg, r: 12 }); R.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '.') return; const leg = j > 9 ? (i < 5 ? -1 : 1) * [0, 1, 0, -1][k] : 0; g.rect(x0 + 10 + (i + leg * .6) * 18, 370 + j * 19, 18.5, 19.5, ch === 'o' ? g.dark : j < 5 ? '#F2B880' : j < 10 ? '#D9534F' : '#3A6EA5'); })); }); g.tag('faster to make and change', 500, 800, { size: 56, p: g.on('much faster') }); }
+}
